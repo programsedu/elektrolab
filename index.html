@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elektro laboratorija</title>
+<style>
+:root{--hd:#14304d;--hd2:#1d4370;--acc:#f5b301;--bg:#e9eef3;--pan:#ffffff;--ink:#1b2733;--mut:#5d6b78;--line:#d5dde5;--blue:#1f6feb;--ok:#18884a;--bad:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+button,select,input{font:inherit}
+header{height:56px;background:linear-gradient(180deg,var(--hd2),var(--hd));color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;margin-right:6px}
+.brand svg{flex:none}
+.brand b{display:block;font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:11px;opacity:.75;white-space:nowrap}
+nav{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.hb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.18)}
+.hb.pri{background:var(--acc);color:#1d1d1d;border-color:var(--acc);font-weight:700}
+.hb.pri:hover{background:#ffc62e}
+.hb.on{background:#fff;color:var(--hd)}
+.hb svg{width:18px;height:18px;flex:none}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:8px;overflow:hidden;flex:none}
+.seg button{height:34px;padding:0 11px;border:0;background:transparent;color:#fff;cursor:pointer}
+.seg button.on{background:#fff;color:var(--hd);font-weight:600}
+.sp{flex:1}
+#lang{height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:var(--hd2);color:#fff;padding:0 6px;flex:none}
+#main{position:absolute;top:56px;left:0;right:0;bottom:0;display:flex}
+#pal{width:210px;flex:none;background:var(--pan);border-right:1px solid var(--line);overflow-y:auto;padding:8px 8px 20px;user-select:none}
+#pal h4{margin:12px 4px 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pi{border:1px solid var(--line);border-radius:9px;background:#f7f9fb;padding:5px 3px 4px;text-align:center;cursor:grab;touch-action:none;transition:border-color .15s,background .15s}
+.pi:hover{border-color:var(--blue);background:#eef4ff}
+.pi canvas{display:block;margin:0 auto;width:76px;height:48px;pointer-events:none}
+.pi span{display:block;font-size:11px;line-height:1.15;margin-top:2px;color:#33414e;pointer-events:none;min-height:25px}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:20px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#zoom button:hover{border-color:var(--blue)}
+#warn{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;padding:9px 16px;border-radius:10px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25);display:none;align-items:center;gap:8px;pointer-events:none;animation:pulse 1s infinite alternate;max-width:90%;text-align:center}
+@keyframes pulse{from{opacity:1}to{opacity:.75}}
+#empty{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);max-width:420px;text-align:center;color:var(--mut);font-size:15px;pointer-events:none;line-height:1.45}
+#task{position:absolute;left:12px;bottom:12px;width:340px;max-width:calc(100% - 80px);max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.18);border:1px solid var(--line);padding:12px 14px 12px}
+#task .tt{display:flex;align-items:flex-start;gap:8px}
+#task .tt b{flex:1;font-size:15px}
+#task .num{background:var(--acc);color:#1d1d1d;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px}
+#task .x{border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:var(--mut);padding:0 2px}
+#task p{margin:6px 0;font-size:13.5px;line-height:1.4}
+#task ol{margin:4px 0 8px;padding-left:20px;font-size:13px;line-height:1.4;color:#33414e}
+#task .act{display:flex;gap:8px;align-items:center}
+#task .msg{font-size:13px;margin-top:8px;line-height:1.35;padding:7px 9px;border-radius:8px;display:none}
+#task .msg.ok{display:block;background:#e3f6ea;color:var(--ok)}
+#task .msg.no{display:block;background:#fdecea;color:var(--bad)}
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.pri:hover{background:#1559c7}
+.btn.dan{color:var(--bad)}
+.btn.dan:hover{border-color:var(--bad)}
+#props{width:250px;flex:none;background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:14px}
+#props h3{margin:0 0 4px;font-size:16px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.ph .x{border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:var(--mut);padding:0 2px}
+#props .hint{color:var(--mut);font-size:13.5px;line-height:1.45}
+.rd{background:#f3f6f9;border-radius:10px;padding:8px 10px;margin:10px 0}
+.rd div{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+.rd div span:first-child{color:var(--mut)}
+.rd div span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;text-align:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.stt{font-size:13px;padding:7px 9px;border-radius:8px;margin:8px 0;line-height:1.35}
+.stt.ok{background:#e3f6ea;color:var(--ok)}
+.stt.no{background:#fdecea;color:var(--bad)}
+.stt.n{background:#f0f3f6;color:#33414e}
+.fld{margin:12px 0}
+.fld label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.fld label b{color:var(--ink)}
+.fld select,.fld input[type=range]{width:100%}
+.fld select{height:34px;border-radius:8px;border:1px solid var(--line);padding:0 8px;background:#fff}
+.bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.sw{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.sw button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px var(--blue)}
+#modal{position:fixed;inset:0;background:rgba(10,25,40,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal[hidden]{display:none}
+#modal .box{background:#fff;border-radius:14px;max-width:860px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#modal h2{margin:0 0 6px;font-size:19px}
+#modal .mb{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.ec{border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;background:#fafbfc;text-align:left}
+.ec:hover{border-color:var(--blue);background:#eef4ff}
+.ec b{display:block;font-size:14px;margin-bottom:3px}
+.ec b i{font-style:normal;background:var(--acc);border-radius:5px;padding:0 6px;margin-right:6px;font-size:12.5px}
+.ec span{font-size:12.5px;color:var(--mut);line-height:1.35}
+.hl{line-height:1.5;font-size:14.5px;padding-left:20px}
+.hl li{margin:4px 0}
+#ghost{position:fixed;pointer-events:none;z-index:60;opacity:.85;transform:translate(-50%,-50%)}
+@media (max-width:1400px){.brand small{display:none}}
+@media (max-width:980px){#props{position:absolute;right:0;top:0;bottom:0;z-index:4;box-shadow:-4px 0 14px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .2s}#props.show{transform:none}.brand small{display:none}}
+@media (max-width:700px){#pal{width:104px;padding:6px}.pg{grid-template-columns:1fr}.pi canvas{width:64px;height:40px}.brand b{font-size:14px}.hb span{display:none}.hb{padding:0 9px}#task{width:auto;right:60px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#f5b301"/><path d="M19 4 9 19h7l-2 11 11-16h-7z" fill="#14304d"/></svg>
+    <div><b data-t="title"></b><small data-t="tag"></small></div>
+  </div>
+  <nav>
+    <button class="hb pri" id="bExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg><span data-t="exps"></span></button>
+    <button class="hb" id="bNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span data-t="new"></span></button>
+    <button class="hb" id="bOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="open"></span></button>
+    <button class="hb" id="bSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-t="save"></span></button>
+    <div class="seg"><button id="vReal" data-t="real"></button><button id="vSch" data-t="schema"></button></div>
+    <button class="hb" id="tVals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M11 10v4M15 10h2v4"/></svg><span data-t="values"></span></button>
+    <button class="hb" id="tEl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg><span data-t="electrons"></span></button>
+    <button class="hb" id="tSnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span data-t="sound"></span></button>
+    <div class="sp"></div>
+    <button class="hb" id="bFull" data-tt="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="hb" id="bHelp" data-tt="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    <select id="lang"></select>
+  </nav>
+</header>
+<div id="main">
+  <aside id="pal"></aside>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="empty"></div>
+    <div id="warn"></div>
+    <div id="task" hidden></div>
+    <div id="zoom">
+      <button id="zIn" data-tt="zin">+</button>
+      <button id="zOut" data-tt="zout">−</button>
+      <button id="zFit" data-tt="fit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
+    </div>
+  </div>
+  <aside id="props"></aside>
+</div>
+<div id="modal" hidden><div class="box" id="mbox"></div></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script id="core">
+'use strict';
+/* ====================== I18N ====================== */
+let lang='sr';
+const LANGS=[['sr','Srpski (latinica)'],['sr-c','Српски (ћирилица)'],['mk','Македонски'],['bg','Български'],['ro','Română'],['en','English']];
+const T={
+sr:{copy:'Kopiraj',copied:'Kopirano!',load:'Učitaj',pick:'Izaberi datoteku',saveInfo:'Kolo se automatski čuva u ovom pregledaču. Da ga preneseš drugde, preuzmi datoteku ili kopiraj ovaj tekst i sačuvaj ga kao .json datoteku.',openInfo:'Izaberi sačuvanu datoteku kola ili nalepi njen tekst ovde.',title:'Elektro laboratorija',tag:'Virtuelna laboratorija – električna kola',exps:'Vežbe',new:'Novo',open:'Otvori',save:'Sačuvaj',real:'Realno',schema:'Šema',electrons:'Tok elektrona',values:'Vrednosti',sound:'Zvuk',full:'Ceo ekran',help:'Pomoć',
+cat_src:'Izvori napona',cat_sw:'Prekidači',cat_load:'Potrošači',cat_res:'Otpornici i materijali',cat_meas:'Merni instrumenti',cat_prot:'Zaštita i spojevi',
+c_aa:'Baterija 1,5 V',c_flat:'Baterija 4,5 V',c_b9:'Baterija 9 V',c_psu:'Ispravljač',c_sw:'Prekidač',c_push:'Taster',c_sw2:'Naizmenični prekidač',c_bulb:'Sijalica',c_led:'LED dioda',c_motor:'Elektromotor',c_buzz:'Zujalica',c_res:'Otpornik',c_rheo:'Promenljivi otpornik',c_mat:'Ispitivanje materijala',c_amm:'Ampermetar',c_volt:'Voltmetar',c_fuse:'Osigurač',c_node:'Spojnica',
+V:'Napon',I:'Jačina struje',P:'Snaga',reading:'Pokazuje',p_E:'Napon izvora',p_b:'Sijalica (nazivno)',p_col:'Boja',p_v:'Otpor',p_pos:'Klizač (otpor)',p_m:'Materijal',p_f:'Nazivna struja',pos:'Položaj',
+col_red:'crvena',col_yellow:'žuta',col_green:'zelena',col_blue:'plava',col_white:'bela',
+rotate:'Okreni',del:'Obriši',repair:'Zameni novim',toggle:'Uključi / isključi',wire:'Provodnik',wcolor:'Boja provodnika',
+on:'Uključen',off:'Isključen',burnt:'Pregorela! Napon je bio previsok.',ledburnt:'Pregorela! Struja je bila prevelika – dodaj otpornik.',blown:'Osigurač je pregoreo i prekinuo kolo.',short:'Kratak spoj! Struja je ogromna, baterija se greje.',lit:'Svetli',dark:'Ne svetli',spins:'Okreće se',still:'Miruje',buzzing:'Zuji',silent:'Ćuti',ledrev:'Ne svetli – proveri polaritet (+ i −)',
+conductor:'Provodnik',insulator:'Izolator',weak:'Slab provodnik',
+m_cu:'Bakar',m_al:'Aluminijum',m_fe:'Gvožđe',m_c:'Grafit',m_water:'Slana voda',m_wood:'Suvo drvo',m_plastic:'Plastika',m_glass:'Staklo',m_rubber:'Guma',
+props:'Svojstva',selHint:'Izaberi element na radnoj ploči da vidiš njegove vrednosti i podešavanja.',empty:'Prevuci elemente sa leve strane na radnu ploču. Spoji ih tako što povučeš od kleme do kleme.',
+check:'Proveri',close:'Zatvori',ok:'U redu',cancel:'Otkaži',good:'Bravo! Zadatak je tačno urađen.',confirmNew:'Obrisati sve elemente sa radne ploče?',badFile:'Ova datoteka nije kolo iz Elektro laboratorije.',expIntro:'Izaberi vežbu. Elementi će biti postavljeni na ploču, a ti ih spoji.',fit:'Prikaži sve',zin:'Uvećaj',zout:'Umanji',helpT:'Kako se radi',
+help:['Prevuci element iz leve palete na radnu ploču (ili samo klikni na njega).','Provodnik spajaš tako što pritisneš na klemu (mesingani vijak) i povučeš do druge kleme.','Klik na prekidač ga uključuje i isključuje. Taster radi dok ga držiš. Klizač promenljivog otpornika možeš da povlačiš.','Klikni na element ili provodnik da vidiš napon, jačinu struje i podešavanja; tu ga možeš okrenuti ili obrisati (taster Delete).','Sijalica pregori ako je napon previsok, LED dioda ako nema otpornik, a osigurač ako je struja prevelika.','Dugme „Šema” prikazuje isto kolo pomoću električnih simbola, a „Tok elektrona” menja smer kretanja tačkica.','Pomeranje ploče: povuci prazan deo; zumiranje: točkić miša ili dugmad dole desno.']},
+en:{copy:'Copy',copied:'Copied!',load:'Load',pick:'Choose file',saveInfo:'The circuit is saved automatically in this browser. To move it elsewhere, download the file or copy this text and save it as a .json file.',openInfo:'Choose a saved circuit file or paste its text here.',title:'Electro Lab',tag:'Virtual electricity laboratory',exps:'Experiments',new:'New',open:'Open',save:'Save',real:'Realistic',schema:'Schematic',electrons:'Electron flow',values:'Values',sound:'Sound',full:'Full screen',help:'Help',
+cat_src:'Power sources',cat_sw:'Switches',cat_load:'Loads',cat_res:'Resistors & materials',cat_meas:'Meters',cat_prot:'Protection & connectors',
+c_aa:'Battery 1.5 V',c_flat:'Battery 4.5 V',c_b9:'Battery 9 V',c_psu:'Power supply',c_sw:'Switch',c_push:'Push button',c_sw2:'Two-way switch',c_bulb:'Light bulb',c_led:'LED',c_motor:'Electric motor',c_buzz:'Buzzer',c_res:'Resistor',c_rheo:'Variable resistor',c_mat:'Material tester',c_amm:'Ammeter',c_volt:'Voltmeter',c_fuse:'Fuse',c_node:'Connector',
+V:'Voltage',I:'Current',P:'Power',reading:'Reading',p_E:'Source voltage',p_b:'Bulb rating',p_col:'Colour',p_v:'Resistance',p_pos:'Slider (resistance)',p_m:'Material',p_f:'Rated current',pos:'Position',
+col_red:'red',col_yellow:'yellow',col_green:'green',col_blue:'blue',col_white:'white',
+rotate:'Rotate',del:'Delete',repair:'Replace with new',toggle:'Switch on / off',wire:'Wire',wcolor:'Wire colour',
+on:'On',off:'Off',burnt:'Burnt out! The voltage was too high.',ledburnt:'Burnt out! The current was too high – add a resistor.',blown:'The fuse has blown and broken the circuit.',short:'Short circuit! The current is huge and the battery is heating up.',lit:'Lit',dark:'Not lit',spins:'Spinning',still:'Stopped',buzzing:'Buzzing',silent:'Silent',ledrev:'Not lit – check the polarity (+ and −)',
+conductor:'Conductor',insulator:'Insulator',weak:'Poor conductor',
+m_cu:'Copper',m_al:'Aluminium',m_fe:'Iron',m_c:'Graphite',m_water:'Salt water',m_wood:'Dry wood',m_plastic:'Plastic',m_glass:'Glass',m_rubber:'Rubber',
+props:'Properties',selHint:'Select something on the bench to see its values and settings.',empty:'Drag components from the left onto the bench. Connect them by dragging from one terminal to another.',
+check:'Check',close:'Close',ok:'OK',cancel:'Cancel',good:'Well done! The task is completed correctly.',confirmNew:'Remove everything from the bench?',badFile:'This file is not an Electro Lab circuit.',expIntro:'Choose an experiment. The components will be placed on the bench – you connect them.',fit:'Show all',zin:'Zoom in',zout:'Zoom out',helpT:'How it works',
+help:['Drag a component from the palette on the left onto the bench (or just click it).','To connect a wire, press on a terminal (brass screw) and drag to another terminal.','Click a switch to turn it on or off. A push button works only while you hold it. You can drag the slider of the variable resistor.','Click a component or wire to see its voltage, current and settings; there you can rotate or delete it (Delete key).','A bulb burns out if the voltage is too high, an LED without a resistor, and a fuse if the current is too large.','The “Schematic” button shows the same circuit with electrical symbols; “Electron flow” reverses the moving dots.','Move the bench by dragging an empty area; zoom with the mouse wheel or the buttons at the bottom right.']},
+mk:{copy:'Копирај',copied:'Копирано!',load:'Вчитај',pick:'Избери датотека',saveInfo:'Колото автоматски се зачувува во овој прелистувач. За да го пренесеш на друго место, преземи ја датотеката или копирај го овој текст и зачувај го како .json датотека.',openInfo:'Избери зачувана датотека со коло или залепи го нејзиниот текст тука.',title:'Електро лабораторија',tag:'Виртуелна лабораторија за електрични кола',exps:'Вежби',new:'Ново',open:'Отвори',save:'Зачувај',real:'Реално',schema:'Шема',electrons:'Тек на електрони',values:'Вредности',sound:'Звук',full:'Цел екран',help:'Помош',
+cat_src:'Извори на напон',cat_sw:'Прекинувачи',cat_load:'Потрошувачи',cat_res:'Отпорници и материјали',cat_meas:'Мерни инструменти',cat_prot:'Заштита и спојки',
+c_aa:'Батерија 1,5 V',c_flat:'Батерија 4,5 V',c_b9:'Батерија 9 V',c_psu:'Исправувач',c_sw:'Прекинувач',c_push:'Тастер',c_sw2:'Наизменичен прекинувач',c_bulb:'Сијалица',c_led:'LED диода',c_motor:'Електромотор',c_buzz:'Зујалка',c_res:'Отпорник',c_rheo:'Променлив отпорник',c_mat:'Испитување материјали',c_amm:'Амперметар',c_volt:'Волтметар',c_fuse:'Осигурувач',c_node:'Спојка',
+V:'Напон',I:'Јачина на струја',P:'Моќност',reading:'Покажува',p_E:'Напон на изворот',p_b:'Сијалица (номинално)',p_col:'Боја',p_v:'Отпор',p_pos:'Лизгач (отпор)',p_m:'Материјал',p_f:'Номинална струја',pos:'Положба',
+col_red:'црвена',col_yellow:'жолта',col_green:'зелена',col_blue:'сина',col_white:'бела',
+rotate:'Сврти',del:'Избриши',repair:'Замени со нов',toggle:'Вклучи / исклучи',wire:'Спроводник',wcolor:'Боја на спроводникот',
+on:'Вклучен',off:'Исклучен',burnt:'Прегоре! Напонот беше превисок.',ledburnt:'Прегоре! Струјата беше преголема – додај отпорник.',blown:'Осигурувачот прегоре и го прекина колото.',short:'Краток спој! Струјата е огромна, батеријата се загрева.',lit:'Свети',dark:'Не свети',spins:'Се врти',still:'Мирува',buzzing:'Зуи',silent:'Молчи',ledrev:'Не свети – провери го поларитетот (+ и −)',
+conductor:'Спроводник',insulator:'Изолатор',weak:'Слаб спроводник',
+m_cu:'Бакар',m_al:'Алуминиум',m_fe:'Железо',m_c:'Графит',m_water:'Солена вода',m_wood:'Суво дрво',m_plastic:'Пластика',m_glass:'Стакло',m_rubber:'Гума',
+props:'Својства',selHint:'Избери елемент на работната табла за да ги видиш неговите вредности и поставки.',empty:'Повлечи елементи од левата страна на работната табла. Поврзи ги со влечење од клема до клема.',
+check:'Провери',close:'Затвори',ok:'Во ред',cancel:'Откажи',good:'Браво! Задачата е точно решена.',confirmNew:'Да се избришат сите елементи од таблата?',badFile:'Оваа датотека не е коло од Електро лабораторија.',expIntro:'Избери вежба. Елементите ќе бидат поставени на таблата, а ти поврзи ги.',fit:'Прикажи сè',zin:'Зголеми',zout:'Намали',helpT:'Како се работи',
+help:['Повлечи елемент од палетата лево на работната табла (или само кликни на него).','Спроводник поврзуваш така што притискаш на клема (месинганата завртка) и влечеш до друга клема.','Клик на прекинувачот го вклучува и исклучува. Тастерот работи додека го држиш. Лизгачот на променливиот отпорник можеш да го влечеш.','Кликни на елемент или спроводник за да ги видиш напонот, јачината на струјата и поставките; таму можеш да го свртиш или избришеш (копче Delete).','Сијалицата прегорува ако напонот е превисок, LED диодата ако нема отпорник, а осигурувачот ако струјата е преголема.','Копчето „Шема“ го прикажува истото коло со електрични симболи, а „Тек на електрони“ ја менува насоката на точките.','Поместување на таблата: влечи празен дел; зумирање: тркалце на глувчето или копчињата долу десно.']},
+bg:{copy:'Копирай',copied:'Копирано!',load:'Зареди',pick:'Избери файл',saveInfo:'Веригата се запазва автоматично в този браузър. За да я пренесеш другаде, изтегли файла или копирай този текст и го запази като .json файл.',openInfo:'Избери запазен файл с верига или постави текста му тук.',title:'Електро лаборатория',tag:'Виртуална лаборатория за електрически вериги',exps:'Опити',new:'Ново',open:'Отвори',save:'Запази',real:'Реалистично',schema:'Схема',electrons:'Поток на електрони',values:'Стойности',sound:'Звук',full:'Цял екран',help:'Помощ',
+cat_src:'Източници на напрежение',cat_sw:'Ключове',cat_load:'Консуматори',cat_res:'Резистори и материали',cat_meas:'Измервателни уреди',cat_prot:'Защита и съединения',
+c_aa:'Батерия 1,5 V',c_flat:'Батерия 4,5 V',c_b9:'Батерия 9 V',c_psu:'Токоизправител',c_sw:'Ключ',c_push:'Бутон',c_sw2:'Девиаторен ключ',c_bulb:'Крушка',c_led:'Светодиод (LED)',c_motor:'Електромотор',c_buzz:'Зумер',c_res:'Резистор',c_rheo:'Променлив резистор',c_mat:'Изпитване на материали',c_amm:'Амперметър',c_volt:'Волтметър',c_fuse:'Предпазител',c_node:'Клема',
+V:'Напрежение',I:'Сила на тока',P:'Мощност',reading:'Показание',p_E:'Напрежение на източника',p_b:'Крушка (номинално)',p_col:'Цвят',p_v:'Съпротивление',p_pos:'Плъзгач (съпротивление)',p_m:'Материал',p_f:'Номинален ток',pos:'Положение',
+col_red:'червен',col_yellow:'жълт',col_green:'зелен',col_blue:'син',col_white:'бял',
+rotate:'Завърти',del:'Изтрий',repair:'Смени с нов',toggle:'Включи / изключи',wire:'Проводник',wcolor:'Цвят на проводника',
+on:'Включен',off:'Изключен',burnt:'Изгоря! Напрежението беше твърде високо.',ledburnt:'Изгоря! Токът беше твърде голям – добави резистор.',blown:'Предпазителят изгоря и прекъсна веригата.',short:'Късо съединение! Токът е огромен, батерията се нагрява.',lit:'Свети',dark:'Не свети',spins:'Върти се',still:'Стои',buzzing:'Бръмчи',silent:'Мълчи',ledrev:'Не свети – провери поляритета (+ и −)',
+conductor:'Проводник',insulator:'Изолатор',weak:'Лош проводник',
+m_cu:'Мед',m_al:'Алуминий',m_fe:'Желязо',m_c:'Графит',m_water:'Солена вода',m_wood:'Сухо дърво',m_plastic:'Пластмаса',m_glass:'Стъкло',m_rubber:'Гума',
+props:'Свойства',selHint:'Избери елемент на работния плот, за да видиш стойностите и настройките му.',empty:'Плъзни елементи отляво върху работния плот. Свържи ги, като влачиш от клема до клема.',
+check:'Провери',close:'Затвори',ok:'Добре',cancel:'Отказ',good:'Браво! Задачата е изпълнена правилно.',confirmNew:'Да се изтрие ли всичко от плота?',badFile:'Този файл не е верига от Електро лаборатория.',expIntro:'Избери опит. Елементите ще бъдат поставени на плота, а ти ги свържи.',fit:'Покажи всичко',zin:'Увеличи',zout:'Намали',helpT:'Как се работи',
+help:['Плъзни елемент от палитрата вляво върху работния плот (или просто щракни върху него).','Проводник свързваш, като натиснеш върху клема (месинговия винт) и влачиш до друга клема.','Щракването върху ключа го включва и изключва. Бутонът работи, докато го държиш. Плъзгача на променливия резистор можеш да местиш.','Щракни върху елемент или проводник, за да видиш напрежението, силата на тока и настройките; там можеш да го завъртиш или изтриеш (клавиш Delete).','Крушката изгаря при твърде високо напрежение, светодиодът – без резистор, а предпазителят – при твърде голям ток.','Бутонът „Схема“ показва същата верига с електрически символи, а „Поток на електрони“ обръща посоката на точките.','Преместване на плота: влачи празно място; мащаб: колелцето на мишката или бутоните долу вдясно.']},
+ro:{copy:'Copiază',copied:'Copiat!',load:'Încarcă',pick:'Alege fișierul',saveInfo:'Circuitul se salvează automat în acest browser. Ca să-l muți în altă parte, descarcă fișierul sau copiază acest text și salvează-l ca fișier .json.',openInfo:'Alege un fișier de circuit salvat sau lipește textul lui aici.',title:'Laboratorul electric',tag:'Laborator virtual de circuite electrice',exps:'Experimente',new:'Nou',open:'Deschide',save:'Salvează',real:'Realist',schema:'Schemă',electrons:'Fluxul de electroni',values:'Valori',sound:'Sunet',full:'Ecran complet',help:'Ajutor',
+cat_src:'Surse de tensiune',cat_sw:'Întrerupătoare',cat_load:'Consumatori',cat_res:'Rezistoare și materiale',cat_meas:'Aparate de măsură',cat_prot:'Protecție și conexiuni',
+c_aa:'Baterie 1,5 V',c_flat:'Baterie 4,5 V',c_b9:'Baterie 9 V',c_psu:'Sursă de alimentare',c_sw:'Întrerupător',c_push:'Buton',c_sw2:'Comutator cap-scară',c_bulb:'Bec',c_led:'LED',c_motor:'Motor electric',c_buzz:'Buzzer',c_res:'Rezistor',c_rheo:'Rezistor variabil',c_mat:'Testarea materialelor',c_amm:'Ampermetru',c_volt:'Voltmetru',c_fuse:'Siguranță fuzibilă',c_node:'Conector',
+V:'Tensiune',I:'Intensitatea curentului',P:'Putere',reading:'Indică',p_E:'Tensiunea sursei',p_b:'Bec (nominal)',p_col:'Culoare',p_v:'Rezistență',p_pos:'Cursor (rezistență)',p_m:'Material',p_f:'Curent nominal',pos:'Poziție',
+col_red:'roșu',col_yellow:'galben',col_green:'verde',col_blue:'albastru',col_white:'alb',
+rotate:'Rotește',del:'Șterge',repair:'Înlocuiește',toggle:'Pornește / oprește',wire:'Conductor',wcolor:'Culoarea conductorului',
+on:'Pornit',off:'Oprit',burnt:'S-a ars! Tensiunea a fost prea mare.',ledburnt:'S-a ars! Curentul a fost prea mare – adaugă un rezistor.',blown:'Siguranța s-a ars și a întrerupt circuitul.',short:'Scurtcircuit! Curentul este uriaș, bateria se încălzește.',lit:'Luminează',dark:'Nu luminează',spins:'Se rotește',still:'Stă pe loc',buzzing:'Bâzâie',silent:'Tace',ledrev:'Nu luminează – verifică polaritatea (+ și −)',
+conductor:'Conductor',insulator:'Izolator',weak:'Conductor slab',
+m_cu:'Cupru',m_al:'Aluminiu',m_fe:'Fier',m_c:'Grafit',m_water:'Apă sărată',m_wood:'Lemn uscat',m_plastic:'Plastic',m_glass:'Sticlă',m_rubber:'Cauciuc',
+props:'Proprietăți',selHint:'Selectează un element de pe planșetă ca să vezi valorile și setările lui.',empty:'Trage elemente din stânga pe planșetă. Conectează-le trăgând de la o bornă la alta.',
+check:'Verifică',close:'Închide',ok:'Bine',cancel:'Anulează',good:'Bravo! Sarcina este rezolvată corect.',confirmNew:'Ștergi tot de pe planșetă?',badFile:'Acest fișier nu este un circuit din Laboratorul electric.',expIntro:'Alege un experiment. Elementele vor fi așezate pe planșetă, iar tu le conectezi.',fit:'Arată tot',zin:'Mărește',zout:'Micșorează',helpT:'Cum se lucrează',
+help:['Trage un element din paleta din stânga pe planșetă (sau doar apasă pe el).','Un conductor se leagă apăsând pe o bornă (șurubul de alamă) și trăgând până la altă bornă.','Un clic pe întrerupător îl pornește și îl oprește. Butonul funcționează cât timp îl ții apăsat. Cursorul rezistorului variabil poate fi tras.','Apasă pe un element sau conductor ca să vezi tensiunea, intensitatea curentului și setările; acolo îl poți roti sau șterge (tasta Delete).','Becul se arde dacă tensiunea este prea mare, LED-ul fără rezistor, iar siguranța dacă curentul este prea mare.','Butonul „Schemă” arată același circuit cu simboluri electrice, iar „Fluxul de electroni” inversează sensul punctelor.','Mută planșeta trăgând de o zonă goală; mărește cu rotița mouse-ului sau cu butoanele din dreapta jos.']}
+};
+/* experiments: [title, goal, steps[], hint] */
+const EX={
+sr:{
+e1:['Prosto strujno kolo','Napravi kolo u kome prekidač uključuje i isključuje sijalicu.',['Spoji + pol baterije sa prekidačem.','Spoji prekidač sa sijalicom, a sijalicu sa − polom baterije.','Klikni na prekidač i posmatraj sijalicu.'],'Sijalica treba da svetli kada je prekidač uključen i da se ugasi kada ga isključiš. Proveri da li je kolo zatvoreno.'],
+e2:['Redna veza potrošača','Veži dve sijalice redno (jednu za drugom) na bateriju.',['Spoji bateriju, prekidač i dve sijalice u jedan niz – struja ima samo jedan put.','Uključi prekidač. Kako svetle sijalice?','Klikni na sijalice i uporedi jačinu struje kroz obe.'],'Kod redne veze kroz obe sijalice teče ista struja, a kada jedna pregori ugasi se i druga. Sijalice moraju biti jedna za drugom.'],
+e3:['Paralelna veza potrošača','Veži dve sijalice paralelno tako da svaka ima svoj put do baterije.',['Spoji obe sijalice direktno na iste dve tačke kola (spojnice ili kleme baterije).','Uključi prekidač i uporedi sjaj sa rednom vezom.','Klikni na sijalice: koliki je napon na svakoj?'],'Kod paralelne veze svaka sijalica je posebno vezana na izvor; ako jedna pregori, druga i dalje svetli.'],
+e4:['Stepenišni (naizmenični) prekidači','Napravi kolo u kome sijalicu možeš da upališ i ugasiš sa bilo kog od dva prekidača.',['Srednju (zajedničku) klemu prvog prekidača veži na bateriju, a drugog na sijalicu.','Gornje kleme oba prekidača spoji međusobno, i donje međusobno.','Sijalicu veži na drugi pol baterije i isprobaj oba prekidača.'],'Svaki prekidač, kada promeni položaj, mora da promeni stanje sijalice. Proveri da li si spojio gornju sa gornjom i donju sa donjom klemom.'],
+e5:['Provodnici i izolatori','Ispitaj koji materijali provode električnu struju.',['Veži bateriju, sijalicu i držač materijala redno.','U svojstvima držača biraj različite materijale.','Kod kojih materijala sijalica svetli? To su provodnici.'],'Držač materijala mora biti redno vezan sa sijalicom: sa bakrom sijalica treba da svetli, a sa plastikom ne.'],
+e6:['Merenje struje i napona','Izmeri jačinu struje kroz sijalicu i napon na njoj.',['Ampermetar veži redno sa sijalicom.','Voltmetar veži paralelno sa sijalicom (na njene dve kleme).','Crvena klema (+) instrumenta okrenuta je ka + polu baterije.'],'Ampermetar se vezuje redno, a voltmetar paralelno potrošaču. Ako instrument pokazuje minus, zameni mu kleme.'],
+e7:['LED dioda i zaštitni otpornik','Upali LED diodu tako da ne pregori.',['LED dioda provodi samo u jednom smeru: duža nožica (+) ide ka + polu.','Redno sa diodom veži otpornik.','Probaj različite vrednosti otpora i posmatraj sjaj.'],'LED dioda treba da svetli, a struja da bude manja od 30 mA. Bez otpornika dioda pregori; ako ne svetli, okreni je.'],
+e8:['Osigurač i kratak spoj','Pokaži kako osigurač štiti kolo od kratkog spoja.',['Napravi kolo: baterija, osigurač, prekidač i sijalica redno.','Uključi prekidač – sijalica svetli.','Dodaj provodnik direktno preko klema sijalice (kratak spoj) i posmatraj osigurač.'],'Kratak spoj nastaje kada struja zaobiđe potrošač. Osigurač treba da pregori i prekine kolo.'],
+e9:['Promenljivi otpornik','Pomoću promenljivog otpornika menjaj jačinu svetlosti sijalice.',['Veži redno bateriju, promenljivi otpornik i sijalicu.','Povlači klizač otpornika levo i desno.','Kada sijalica svetli najjače?'],'Promenljivi otpornik mora biti redno sa sijalicom, pa kada pomeraš klizač sjaj sijalice treba da se menja.'],
+e10:['Elektromotor','Pokreni elektromotor prekidačem i promeni smer njegovog obrtanja.',['Veži bateriju, prekidač i motor redno.','Uključi prekidač – motor se okreće.','Zameni mesta provodnicima na klemama baterije. Šta se desilo sa smerom obrtanja?'],'Motor treba da se okreće kada je prekidač uključen i da stane kada ga isključiš.']},
+en:{
+e1:['Simple electric circuit','Build a circuit in which a switch turns a light bulb on and off.',['Connect the + terminal of the battery to the switch.','Connect the switch to the bulb, and the bulb to the − terminal of the battery.','Click the switch and watch the bulb.'],'The bulb must light when the switch is on and go out when it is off. Check that the circuit is closed.'],
+e2:['Bulbs in series','Connect two bulbs in series (one after the other) to the battery.',['Connect the battery, a switch and two bulbs in one chain – the current has only one path.','Switch on. How bright are the bulbs?','Click each bulb and compare the current through them.'],'In a series circuit the same current flows through both bulbs, and if one burns out the other goes out too. The bulbs must be one after the other.'],
+e3:['Bulbs in parallel','Connect two bulbs in parallel so that each has its own path to the battery.',['Connect both bulbs directly to the same two points of the circuit (connectors or battery terminals).','Switch on and compare the brightness with the series circuit.','Click the bulbs: what is the voltage across each one?'],'In a parallel circuit each bulb is connected to the source separately; if one burns out, the other keeps shining.'],
+e4:['Two-way (staircase) switches','Build a circuit in which the bulb can be switched on and off from either of two switches.',['Connect the middle (common) terminal of the first switch to the battery, and of the second switch to the bulb.','Connect the upper terminals of both switches together, and the lower terminals together.','Connect the bulb to the other battery terminal and try both switches.'],'Each switch must change the state of the bulb when it is flipped. Check that you joined upper to upper and lower to lower.'],
+e5:['Conductors and insulators','Test which materials conduct electric current.',['Connect the battery, the bulb and the material holder in series.','Choose different materials in the holder properties.','With which materials does the bulb light? Those are conductors.'],'The material holder must be in series with the bulb: with copper the bulb should light, with plastic it should not.'],
+e6:['Measuring current and voltage','Measure the current through a bulb and the voltage across it.',['Connect the ammeter in series with the bulb.','Connect the voltmeter in parallel with the bulb (to its two terminals).','The red (+) terminal of a meter faces the + terminal of the battery.'],'An ammeter is connected in series and a voltmeter in parallel with the load. If a meter shows a minus sign, swap its terminals.'],
+e7:['LED and protective resistor','Light the LED without burning it out.',['An LED conducts in one direction only: the longer leg (+) goes towards the + terminal.','Connect a resistor in series with the LED.','Try different resistances and watch the brightness.'],'The LED must light and the current must be below 30 mA. Without a resistor it burns out; if it does not light, turn it around.'],
+e8:['Fuse and short circuit','Show how a fuse protects a circuit from a short circuit.',['Build a circuit: battery, fuse, switch and bulb in series.','Switch on – the bulb lights.','Add a wire straight across the bulb terminals (a short circuit) and watch the fuse.'],'A short circuit happens when the current bypasses the load. The fuse should blow and break the circuit.'],
+e9:['Variable resistor','Use a variable resistor to change the brightness of the bulb.',['Connect the battery, the variable resistor and the bulb in series.','Drag the slider of the resistor left and right.','When is the bulb brightest?'],'The variable resistor must be in series with the bulb, so the brightness changes when you move the slider.'],
+e10:['Electric motor','Start an electric motor with a switch and change its direction of rotation.',['Connect the battery, the switch and the motor in series.','Switch on – the motor turns.','Swap the wires on the battery terminals. What happened to the direction of rotation?'],'The motor must turn when the switch is on and stop when it is off.']},
+mk:{
+e1:['Просто струјно коло','Направи коло во кое прекинувачот ја вклучува и исклучува сијалицата.',['Поврзи го + полот на батеријата со прекинувачот.','Поврзи го прекинувачот со сијалицата, а сијалицата со − полот на батеријата.','Кликни на прекинувачот и набљудувај ја сијалицата.'],'Сијалицата треба да свети кога прекинувачот е вклучен и да се изгасне кога ќе го исклучиш. Провери дали колото е затворено.'],
+e2:['Сериска врска на потрошувачи','Поврзи две сијалици сериски (една по друга) на батеријата.',['Поврзи ги батеријата, прекинувачот и двете сијалици во еден низ – струјата има само еден пат.','Вклучи го прекинувачот. Како светат сијалиците?','Кликни на сијалиците и спореди ја јачината на струјата низ двете.'],'Кај сериската врска низ двете сијалици тече иста струја, а кога едната ќе прегори се гасне и другата. Сијалиците мора да бидат една по друга.'],
+e3:['Паралелна врска на потрошувачи','Поврзи две сијалици паралелно, така што секоја има свој пат до батеријата.',['Поврзи ги двете сијалици директно на истите две точки од колото (спојки или клемите на батеријата).','Вклучи го прекинувачот и спореди го сјајот со сериската врска.','Кликни на сијалиците: колкав е напонот на секоја?'],'Кај паралелната врска секоја сијалица е посебно поврзана на изворот; ако едната прегори, другата и понатаму свети.'],
+e4:['Наизменични (скалишни) прекинувачи','Направи коло во кое сијалицата може да се вклучи и исклучи од кој било од двата прекинувачи.',['Средната (заедничка) клема на првиот прекинувач поврзи ја со батеријата, а на вториот со сијалицата.','Горните клеми на двата прекинувачи поврзи ги меѓусебно, и долните меѓусебно.','Сијалицата поврзи ја на другиот пол на батеријата и испробај ги двата прекинувачи.'],'Секој прекинувач, кога ќе ја смени положбата, мора да ја смени состојбата на сијалицата. Провери дали ја поврза горната со горната и долната со долната клема.'],
+e5:['Спроводници и изолатори','Испитај кои материјали спроведуваат електрична струја.',['Поврзи ги батеријата, сијалицата и држачот за материјал сериски.','Во својствата на држачот избирај различни материјали.','Со кои материјали сијалицата свети? Тоа се спроводници.'],'Држачот за материјал мора да биде сериски поврзан со сијалицата: со бакар сијалицата треба да свети, а со пластика не.'],
+e6:['Мерење струја и напон','Измери ја јачината на струјата низ сијалицата и напонот на неа.',['Амперметарот поврзи го сериски со сијалицата.','Волтметарот поврзи го паралелно со сијалицата (на нејзините две клеми).','Црвената клема (+) на инструментот е свртена кон + полот на батеријата.'],'Амперметарот се поврзува сериски, а волтметарот паралелно на потрошувачот. Ако инструментот покажува минус, замени му ги клемите.'],
+e7:['LED диода и заштитен отпорник','Вклучи ја LED диодата така што нема да прегори.',['LED диодата спроведува само во една насока: подолгата ножичка (+) оди кон + полот.','Сериски со диодата поврзи отпорник.','Пробај различни вредности на отпорот и набљудувај го сјајот.'],'LED диодата треба да свети, а струјата да биде помала од 30 mA. Без отпорник диодата прегорува; ако не свети, сврти ја.'],
+e8:['Осигурувач и краток спој','Покажи како осигурувачот го штити колото од краток спој.',['Направи коло: батерија, осигурувач, прекинувач и сијалица сериски.','Вклучи го прекинувачот – сијалицата свети.','Додај спроводник директно преку клемите на сијалицата (краток спој) и набљудувај го осигурувачот.'],'Краток спој настанува кога струјата го заобиколува потрошувачот. Осигурувачот треба да прегори и да го прекине колото.'],
+e9:['Променлив отпорник','Со помош на променлив отпорник менувај ја јачината на светлината на сијалицата.',['Поврзи ги сериски батеријата, променливиот отпорник и сијалицата.','Влечи го лизгачот на отпорникот лево и десно.','Кога сијалицата свети најсилно?'],'Променливиот отпорник мора да биде сериски со сијалицата, па кога го придвижуваш лизгачот сјајот на сијалицата треба да се менува.'],
+e10:['Електромотор','Пушти го електромоторот со прекинувач и смени ја насоката на вртење.',['Поврзи ги батеријата, прекинувачот и моторот сериски.','Вклучи го прекинувачот – моторот се врти.','Замени ги местата на спроводниците на клемите на батеријата. Што се случи со насоката на вртење?'],'Моторот треба да се врти кога прекинувачот е вклучен и да застане кога ќе го исклучиш.']},
+bg:{
+e1:['Проста електрическа верига','Направи верига, в която ключът включва и изключва крушката.',['Свържи + полюса на батерията с ключа.','Свържи ключа с крушката, а крушката с − полюса на батерията.','Щракни върху ключа и наблюдавай крушката.'],'Крушката трябва да свети, когато ключът е включен, и да угасне, когато го изключиш. Провери дали веригата е затворена.'],
+e2:['Последователно свързване','Свържи две крушки последователно (една след друга) към батерията.',['Свържи батерията, ключа и двете крушки в една верига – токът има само един път.','Включи ключа. Как светят крушките?','Щракни върху крушките и сравни силата на тока през двете.'],'При последователно свързване през двете крушки тече един и същ ток, а когато едната изгори, угасва и другата. Крушките трябва да са една след друга.'],
+e3:['Успоредно свързване','Свържи две крушки успоредно, така че всяка да има свой път до батерията.',['Свържи двете крушки директно към едни и същи две точки на веригата (клеми или полюсите на батерията).','Включи ключа и сравни светенето с последователното свързване.','Щракни върху крушките: какво е напрежението на всяка?'],'При успоредно свързване всяка крушка е свързана отделно към източника; ако едната изгори, другата продължава да свети.'],
+e4:['Девиаторни (стълбищни) ключове','Направи верига, в която крушката се включва и изключва от всеки от двата ключа.',['Средната (общата) клема на първия ключ свържи с батерията, а на втория – с крушката.','Горните клеми на двата ключа свържи помежду им, и долните помежду им.','Свържи крушката към другия полюс на батерията и изпробвай двата ключа.'],'Всеки ключ при смяна на положението трябва да променя състоянието на крушката. Провери дали си свързал горна с горна и долна с долна клема.'],
+e5:['Проводници и изолатори','Изпитай кои материали провеждат електрически ток.',['Свържи последователно батерията, крушката и държача за материал.','В свойствата на държача избирай различни материали.','При кои материали крушката свети? Това са проводниците.'],'Държачът трябва да е свързан последователно с крушката: с мед крушката трябва да свети, а с пластмаса – не.'],
+e6:['Измерване на ток и напрежение','Измери силата на тока през крушката и напрежението върху нея.',['Свържи амперметъра последователно с крушката.','Свържи волтметъра успоредно на крушката (към двете ѝ клеми).','Червената клема (+) на уреда е към + полюса на батерията.'],'Амперметърът се свързва последователно, а волтметърът – успоредно на консуматора. Ако уредът показва минус, размени клемите му.'],
+e7:['Светодиод и защитен резистор','Запали светодиода, без да изгори.',['Светодиодът провежда само в една посока: по-дългият крак (+) е към + полюса.','Свържи резистор последователно със светодиода.','Опитай различни съпротивления и наблюдавай светенето.'],'Светодиодът трябва да свети, а токът да е под 30 mA. Без резистор изгаря; ако не свети, обърни го.'],
+e8:['Предпазител и късо съединение','Покажи как предпазителят пази веригата от късо съединение.',['Направи верига: батерия, предпазител, ключ и крушка последователно.','Включи ключа – крушката свети.','Добави проводник направо между клемите на крушката (късо съединение) и наблюдавай предпазителя.'],'Късо съединение има, когато токът заобиколи консуматора. Предпазителят трябва да изгори и да прекъсне веригата.'],
+e9:['Променлив резистор','С променлив резистор променяй яркостта на крушката.',['Свържи последователно батерията, променливия резистор и крушката.','Мести плъзгача на резистора наляво и надясно.','Кога крушката свети най-силно?'],'Променливият резистор трябва да е последователно с крушката, за да се променя яркостта при местене на плъзгача.'],
+e10:['Електромотор','Пусни електромотора с ключ и смени посоката му на въртене.',['Свържи последователно батерията, ключа и мотора.','Включи ключа – моторът се върти.','Размени проводниците на полюсите на батерията. Какво стана с посоката на въртене?'],'Моторът трябва да се върти, когато ключът е включен, и да спре, когато го изключиш.']},
+ro:{
+e1:['Circuit electric simplu','Construiește un circuit în care un întrerupător aprinde și stinge becul.',['Conectează borna + a bateriei la întrerupător.','Conectează întrerupătorul la bec, iar becul la borna − a bateriei.','Apasă pe întrerupător și urmărește becul.'],'Becul trebuie să lumineze când întrerupătorul este pornit și să se stingă când îl oprești. Verifică dacă circuitul este închis.'],
+e2:['Legarea în serie','Leagă două becuri în serie (unul după altul) la baterie.',['Conectează bateria, întrerupătorul și cele două becuri într-un singur lanț – curentul are un singur drum.','Pornește întrerupătorul. Cum luminează becurile?','Apasă pe becuri și compară intensitatea curentului prin ele.'],'În serie, prin ambele becuri trece același curent, iar dacă unul se arde se stinge și celălalt. Becurile trebuie să fie unul după altul.'],
+e3:['Legarea în paralel','Leagă două becuri în paralel, astfel încât fiecare să aibă propriul drum spre baterie.',['Conectează ambele becuri direct la aceleași două puncte ale circuitului (conectori sau bornele bateriei).','Pornește întrerupătorul și compară strălucirea cu legarea în serie.','Apasă pe becuri: ce tensiune are fiecare?'],'În paralel, fiecare bec este legat separat la sursă; dacă unul se arde, celălalt continuă să lumineze.'],
+e4:['Comutatoare cap-scară','Construiește un circuit în care becul poate fi aprins și stins de la oricare dintre cele două comutatoare.',['Leagă borna din mijloc (comună) a primului comutator la baterie, iar pe cea a celui de-al doilea la bec.','Leagă între ele bornele de sus ale comutatoarelor, și pe cele de jos între ele.','Leagă becul la cealaltă bornă a bateriei și încearcă ambele comutatoare.'],'Fiecare comutator, când își schimbă poziția, trebuie să schimbe starea becului. Verifică dacă ai legat sus cu sus și jos cu jos.'],
+e5:['Conductori și izolatori','Verifică ce materiale conduc curentul electric.',['Leagă în serie bateria, becul și suportul pentru material.','În proprietățile suportului alege diferite materiale.','Cu ce materiale luminează becul? Acestea sunt conductori.'],'Suportul trebuie legat în serie cu becul: cu cupru becul trebuie să lumineze, iar cu plastic nu.'],
+e6:['Măsurarea curentului și a tensiunii','Măsoară intensitatea curentului prin bec și tensiunea la bornele lui.',['Leagă ampermetrul în serie cu becul.','Leagă voltmetrul în paralel cu becul (la cele două borne ale lui).','Borna roșie (+) a aparatului este spre borna + a bateriei.'],'Ampermetrul se leagă în serie, iar voltmetrul în paralel cu consumatorul. Dacă aparatul arată minus, inversează-i bornele.'],
+e7:['LED-ul și rezistorul de protecție','Aprinde LED-ul fără să se ardă.',['LED-ul conduce într-un singur sens: piciorul mai lung (+) spre borna +.','Leagă un rezistor în serie cu LED-ul.','Încearcă diferite valori ale rezistenței și urmărește strălucirea.'],'LED-ul trebuie să lumineze, iar curentul să fie sub 30 mA. Fără rezistor se arde; dacă nu luminează, întoarce-l.'],
+e8:['Siguranța și scurtcircuitul','Arată cum protejează siguranța circuitul de scurtcircuit.',['Construiește circuitul: baterie, siguranță, întrerupător și bec în serie.','Pornește întrerupătorul – becul luminează.','Adaugă un conductor direct între bornele becului (scurtcircuit) și urmărește siguranța.'],'Scurtcircuitul apare când curentul ocolește consumatorul. Siguranța trebuie să se ardă și să întrerupă circuitul.'],
+e9:['Rezistorul variabil','Cu ajutorul unui rezistor variabil modifică strălucirea becului.',['Leagă în serie bateria, rezistorul variabil și becul.','Trage cursorul rezistorului la stânga și la dreapta.','Când luminează becul cel mai puternic?'],'Rezistorul variabil trebuie să fie în serie cu becul, astfel încât strălucirea să se schimbe când miști cursorul.'],
+e10:['Motorul electric','Pornește motorul electric cu un întrerupător și schimbă-i sensul de rotație.',['Leagă în serie bateria, întrerupătorul și motorul.','Pornește întrerupătorul – motorul se rotește.','Inversează conductorii la bornele bateriei. Ce s-a întâmplat cu sensul de rotație?'],'Motorul trebuie să se rotească când întrerupătorul este pornit și să se oprească când îl oprești.']}
+};
+const CYM={a:'а',b:'б',v:'в',g:'г',d:'д',đ:'ђ',e:'е',ž:'ж',z:'з',i:'и',j:'ј',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',t:'т',ć:'ћ',u:'у',f:'ф',h:'х',c:'ц',č:'ч',š:'ш',dž:'џ',lj:'љ',nj:'њ'};
+function cyrW(s){return s.replace(/dž|lj|nj|[a-zčćđšž]/gi,m=>{const r=CYM[m.toLowerCase()];if(!r)return m;return m[0]!==m[0].toLowerCase()?r.toUpperCase():r;});}
+function cyr(s){return s.split(/((?<!\p{L})(?:LED|Delete|[mkMG]?[VAΩW])(?!\p{L}))/u).map((p,i)=>i%2?p:cyrW(p)).join('');}
+function L(){return lang==='sr-c'?'sr':lang}
+function t(k){let v=T[L()][k];if(v===undefined)v=T.en[k];if(v===undefined)return k;if(lang!=='sr-c')return v;return Array.isArray(v)?v.map(cyr):cyr(v);}
+function ex(id){const e=(EX[L()]||EX.en)[id];if(lang!=='sr-c')return e;return [cyr(e[0]),cyr(e[1]),e[2].map(cyr),cyr(e[3])];}
+function num(v,d){let s=v.toFixed(d);if(s==='-0'||/^-0[.,]0*$/.test(s))s=s.slice(1);return lang==='en'?s:s.replace('.',',');}
+function fmtU(v,u){const a=Math.abs(v);if(a<1e-5)return '0 '+u;let p='',m=1;
+ if(u==='Ω'){if(a>=1e9){p='G';m=1e-9}else if(a>=1e6){p='M';m=1e-6}else if(a>=1e3){p='k';m=1e-3}}
+ else if(a<1){p='m';m=1e3}
+ const x=v*m,ax=Math.abs(x),d=ax>=100?0:ax>=10?1:2;let s=num(x,d);if(u==='Ω'&&/[.,]/.test(s))s=s.replace(/0+$/,'').replace(/[.,]$/,'');return s+' '+p+u;}
+
+/* ====================== COMPONENT DATA ====================== */
+const BULBS=[{v:2.5,i:0.3},{v:3.5,i:0.2},{v:6,i:0.3},{v:12,i:0.1}];
+const LEDC={red:{vf:1.8,col:'#ff2a2a'},yellow:{vf:2.0,col:'#ffcc00'},green:{vf:2.1,col:'#22d44a'},blue:{vf:2.9,col:'#2f7bff'},white:{vf:2.9,col:'#eef4ff'}};
+const RES=[10,22,47,100,220,330,470,1000,2200,4700,10000];
+const MATS={cu:{r:0.01,col:'#c8763a'},al:{r:0.02,col:'#c9ced4'},fe:{r:0.08,col:'#6f747b'},c:{r:25,col:'#3a3a3a'},water:{r:400,col:'#7cc4ec'},wood:{r:1e9,col:'#b8845a'},plastic:{r:1e12,col:'#e2557f'},glass:{r:1e12,col:'#cfeef7'},rubber:{r:1e12,col:'#2a2a2a'}};
+const FUSES=[0.5,1,2];
+const RHEO_MAX=50;const rheoR=p=>Math.max(0.5,p*RHEO_MAX);
+const BANDC=['#111','#7b3f00','#d01818','#ff7f00','#ffd400','#16a034','#1f4fd8','#8b2be2','#8a8a8a','#fafafa'];
+const matClass=m=>MATS[m].r<1?'conductor':MATS[m].r<1e5?'weak':'insulator';
+
+/* ---------- drawing helpers ---------- */
+const PI=Math.PI;
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const tg=k<0?0:255,p=Math.abs(k);r=Math.round((tg-r)*p+r);g=Math.round((tg-g)*p+g);b=Math.round((tg-b)*p+b);return `rgb(${r},${g},${b})`;}
+function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function lg(g,x0,y0,x1,y1,cols){const gr=g.createLinearGradient(x0,y0,x1,y1);cols.forEach((c,i)=>gr.addColorStop(i/(cols.length-1),c));return gr;}
+function ring(g,x,y,r){g.beginPath();g.arc(x,y,r,0,2*PI);}
+function line(g,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+function cyl(g,x,y,w,h,col,r){g.fillStyle=lg(g,0,y,0,y+h,[shade(col,-.45),shade(col,.3),col,shade(col,-.5)]);rr(g,x,y,w,h,r||5);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();}
+function box(g,x,y,w,h,col,r){g.fillStyle=lg(g,0,y,0,y+h,[shade(col,.18),col,shade(col,-.25)]);rr(g,x,y,w,h,r==null?6:r);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();}
+function metal(g,x1,y1,x2,y2,w){g.lineCap='round';g.strokeStyle='#6d747b';g.lineWidth=(w||5)+2;line(g,x1,y1,x2,y2);g.strokeStyle='#c9cfd4';g.lineWidth=w||5;line(g,x1,y1,x2,y2);g.lineCap='butt';}
+function leg(g,pts){g.lineJoin='round';g.strokeStyle='#8f969c';g.lineWidth=3.2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.strokeStyle='#d5dade';g.lineWidth=1.4;g.stroke();}
+function post(g,x,y,r){g.fillStyle=lg(g,x-r,y-r,x+r,y+r,['#f2f4f6','#9aa1a8','#5d646b']);ring(g,x,y,r);g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;g.stroke();}
+function txt(g,c,x,y,s,font,col,al){g.save();g.translate(x,y);g.rotate(-(c.rot||0)*PI/2);g.font=font;g.fillStyle=col;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,0,0);g.restore();}
+function screw(g,x,y,pol){if(pol){g.fillStyle=pol==='+'?'#d62828':'#1e1e1e';ring(g,x,y,10);g.fill();}
+ const gr=g.createRadialGradient(x-2.5,y-2.5,1,x,y,8);gr.addColorStop(0,'#fff5c4');gr.addColorStop(.45,'#dcae3e');gr.addColorStop(1,'#80600f');
+ g.fillStyle=gr;ring(g,x,y,7.2);g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.stroke();
+ g.strokeStyle='rgba(90,60,0,.85)';g.lineWidth=1.8;line(g,x-4,y-4,x+4,y+4);}
+/* schematic helpers */
+const INK='#15202b';
+function sk(g,w){g.strokeStyle=INK;g.fillStyle=INK;g.lineWidth=w||2;g.lineCap='round';}
+function leads(g,d,s){const [a,b]=d.terms;sk(g);line(g,a[0],a[1],-s,a[1]);line(g,s,b[1],b[0],b[1]);}
+function stxt(g,c,x,y,s){txt(g,c,x,y,s,'600 12px system-ui','#33414e');}
+
+/* ---------- component definitions ---------- */
+function bat(E,r,w,h,col,draw){return{cat:'src',w,h,terms:[[-w/2,0],[w/2,0]],pol:['+','-'],r,E:()=>E,
+ stamp(c,s){s(0,1,1/this.r,this.E(c))},
+ read(c,res){const I=-res.i(c.id),V=res.v(c,0,1),E=this.E(c);return{V,I,P:V*I,short:I>0.6*E/this.r,status:I>0.6*E/this.r?['no','short']:null};},
+ draw,
+ sym(g,c){const y=0;leads(g,this,5);sk(g,2);line(g,-5,y-16,-5,y+16);sk(g,5);line(g,5,y-8,5,y+8);sk(g);stxt(g,c,-14,-14,'+');stxt(g,c,0,26,num(this.E(c),1).replace(/[.,]0$/,'')+' V');}}}
+const DEF={
+aa:bat(1.5,0.3,120,40,'#1f7a3d',function(g,c){metal(g,-60,0,-50,0);metal(g,50,0,60,0);
+  g.fillStyle=lg(g,0,-7,0,7,['#8d9399','#eef1f3','#7d8389']);rr(g,-54,-7,9,14,2);g.fill();
+  cyl(g,-47,-17,94,34,'#1f7a3d',5);g.fillStyle=lg(g,0,-17,0,17,['#6f767c','#e7eaec','#8b9196','#5d6369']);rr(g,38,-17,10,34,4);g.fill();
+  txt(g,c,4,1,'1,5 V'.replace(',',lang==='en'?'.':','),'bold 14px system-ui','#fff');txt(g,c,-35,0,'+','bold 18px system-ui','#fff');}),
+flat:bat(4.5,0.5,120,70,'#d9461f',function(g,c){metal(g,-60,0,-44,0,7);metal(g,44,0,60,0,7);
+  box(g,-46,-32,92,64,'#d9461f',7);g.fillStyle='rgba(255,255,255,.2)';rr(g,-46,-32,92,15,7);g.fill();
+  g.fillStyle='#ffd166';rr(g,-46,10,92,8,0);g.fill();
+  txt(g,c,0,-4,(lang==='en'?'4.5':'4,5')+' V','bold 19px system-ui','#fff');txt(g,c,-34,-20,'+','bold 16px system-ui','#fff');txt(g,c,34,-20,'−','bold 16px system-ui','#fff');}),
+b9:bat(9,1.5,110,56,'#263238',function(g,c){metal(g,-55,0,-40,0);metal(g,40,0,55,0);
+  box(g,-42,-27,84,54,'#263238',6);g.fillStyle=lg(g,0,-27,0,27,['#8a6d12','#f0cf5a','#a8850f']);rr(g,-42,-27,26,54,6);g.fill();
+  txt(g,c,12,1,'9 V','bold 19px system-ui','#fff');txt(g,c,-29,0,'+','bold 17px system-ui','#222');}),
+psu:{cat:'src',w:130,h:90,terms:[[-65,25],[65,25]],pol:['+','-'],r:0.1,def:{E:4.5},E:c=>c.p.E,
+ stamp(c,s){s(0,1,1/this.r,c.p.E)},
+ read(c,res){const I=-res.i(c.id),V=res.v(c,0,1);const sh=c.p.E>0&&I>0.6*c.p.E/this.r;return{V,I,P:V*I,short:sh,status:sh?['no','short']:null};},
+ props:[{k:'E',type:'range',min:0,max:12,step:0.5,label:'p_E',show:v=>fmtU(v,'V')}],
+ draw(g,c){metal(g,-65,25,-56,25,6);metal(g,56,25,65,25,6);box(g,-58,-42,116,80,'#cfd6dd',9);
+  g.fillStyle='#1c2e22';rr(g,-44,-33,88,26,4);g.fill();txt(g,c,0,-20,num(c.p.E,1)+' V','bold 17px ui-monospace,Consolas,monospace','#7CFF8A');
+  const a=-1.25*PI+1.5*PI*c.p.E/12;g.fillStyle=lg(g,-13,3,13,29,['#5a6168','#22272b']);ring(g,0,16,13);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=2.5;line(g,0,16,Math.cos(a)*10,16+Math.sin(a)*10);
+  txt(g,c,-42,22,'+','bold 15px system-ui','#c1121f');txt(g,c,42,22,'−','bold 15px system-ui','#222');},
+ sym(g,c){leads(g,this,5);const y=25;sk(g,2);line(g,-5,y-16,-5,y+16);sk(g,5);line(g,5,y-8,5,y+8);sk(g,1.6);line(g,-16,y+14,14,y-14);line(g,14,y-14,7,y-13);line(g,14,y-14,13,y-7);stxt(g,c,-14,y-14,'+');stxt(g,c,0,y+28,num(c.p.E,1)+' V');}},
+sw:{cat:'sw',w:120,h:50,terms:[[-60,0],[60,0]],def:{on:false},
+ stamp(c,s){if(c.p.on)s(0,1,1000)},click(c){c.p.on=!c.p.on;return true},
+ read(c,res){return{V:res.v(c,0,1),I:c.p.on?res.i(c.id):0,status:['n',c.p.on?'on':'off']}},
+ draw(g,c){box(g,-52,-19,104,38,'#a8743f',6);metal(g,-60,0,-32,0);metal(g,32,0,60,0);
+  g.fillStyle='#9aa1a8';rr(g,26,-9,12,18,2);g.fill();post(g,-32,0,6);
+  g.save();g.translate(-32,0);g.rotate(c.p.on?0:-0.6);g.fillStyle=lg(g,0,-3,0,3,['#80878e','#eef1f3','#80878e']);rr(g,0,-3,68,6,2);g.fill();
+  g.fillStyle=lg(g,0,-7,0,7,['#7a0c14','#e63946','#7a0c14']);rr(g,58,-7,20,14,5);g.fill();g.restore();post(g,-32,0,4);},
+ sym(g,c){leads(g,this,18);sk(g);ring(g,-18,0,3);g.fill();ring(g,18,0,3);g.fill();if(c.p.on)line(g,-18,0,18,0);else line(g,-18,0,15,-15);}},
+push:{cat:'sw',w:110,h:50,terms:[[-55,0],[55,0]],
+ stamp(c,s){if(c.st.pr)s(0,1,1000)},down(c){c.st.pr=true;return true},up(c){c.st.pr=false;return true},
+ read(c,res){return{V:res.v(c,0,1),I:c.st.pr?res.i(c.id):0,status:['n',c.st.pr?'on':'off']}},
+ draw(g,c){box(g,-44,-21,88,42,'#3a3f44',8);metal(g,-55,0,-30,0);metal(g,30,0,55,0);
+  const p=c.st.pr;g.fillStyle='#1f2326';ring(g,0,0,18);g.fill();const r=p?13:15.5;const gr=g.createRadialGradient(-4,-5,2,0,0,r);gr.addColorStop(0,p?'#d0505b':'#ff7b86');gr.addColorStop(1,p?'#6d0c15':'#b3121f');g.fillStyle=gr;ring(g,0,0,r);g.fill();},
+ sym(g,c){leads(g,this,18);sk(g);ring(g,-18,0,3);g.fill();ring(g,18,0,3);g.fill();const y=c.st.pr?0:-9;line(g,-18,y,18,y);line(g,0,y,0,-20);line(g,-7,-20,7,-20);}},
+sw2:{cat:'sw',w:120,h:70,terms:[[-60,0],[60,-22],[60,22]],def:{pos:0},
+ stamp(c,s){s(0,1+c.p.pos,1000)},click(c){c.p.pos=1-c.p.pos;return true},
+ read(c,res){return{I:res.i(c.id),status:['n',null],posTxt:c.p.pos?'2':'1'}},
+ props:[{k:'pos',type:'sel',label:'pos',opts:()=>[[0,'1'],[1,'2']]}],
+ draw(g,c){box(g,-52,-34,104,68,'#a8743f',7);metal(g,-60,0,-30,0);leg(g,[[30,-20],[60,-22]]);leg(g,[[30,20],[60,22]]);metal(g,30,-20,60,-22);metal(g,30,20,60,22);
+  g.fillStyle='#9aa1a8';rr(g,24,-27,12,14,2);g.fill();rr(g,24,13,12,14,2);g.fill();
+  const ty=c.p.pos?20:-20,a=Math.atan2(ty,62);g.save();g.translate(-30,0);g.rotate(a);const L=Math.hypot(62,ty)+6;
+  g.fillStyle=lg(g,0,-3,0,3,['#80878e','#eef1f3','#80878e']);rr(g,0,-3,L,6,2);g.fill();g.fillStyle=lg(g,0,-7,0,7,['#14304d','#3f7fc4','#14304d']);rr(g,L-14,-7,20,14,5);g.fill();g.restore();post(g,-30,0,6);
+  txt(g,c,14,-26,'1','bold 11px system-ui','#fff');txt(g,c,14,26,'2','bold 11px system-ui','#fff');},
+ sym(g,c){sk(g);line(g,-60,0,-18,0);line(g,18,-22,60,-22);line(g,18,22,60,22);ring(g,-18,0,3);g.fill();ring(g,18,-22,3);g.fill();ring(g,18,22,3);g.fill();line(g,-18,0,15,c.p.pos?19:-19);}},
+bulb:{cat:'load',w:100,h:96,terms:[[-50,30],[50,30]],def:{b:1},
+ R(c){const b=BULBS[c.p.b];return b.v/b.i},
+ stamp(c,s){if(!c.st.burnt)s(0,1,1/this.R(c))},
+ dmg(c,res){if(c.st.burnt)return false;if(Math.abs(res.v(c,0,1))>1.6*BULBS[c.p.b].v){c.st.burnt=true;return true}return false},
+ read(c,res){const V=res.v(c,0,1),I=c.st.burnt?0:res.i(c.id),br=c.st.burnt?0:Math.min(1.4,Math.pow(V/BULBS[c.p.b].v,2));return{V,I,P:V*I,br,status:c.st.burnt?['no','burnt']:br>0.04?['ok','lit']:['n','dark']}},
+ props:[{k:'b',type:'sel',label:'p_b',opts:()=>BULBS.map((b,i)=>[i,num(b.v,1)+' V / '+num(b.i,1)+' A'])}],
+ label(c){return fmtU(Math.abs(c.r.V||0),'V')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c){const br=(c.r&&c.r.br)||0,bt=c.st.burnt;metal(g,-50,30,-22,30);metal(g,22,30,50,30);
+  box(g,-27,16,54,24,'#454b52',5);g.fillStyle=lg(g,-16,0,16,0,['#7f868d','#eef1f3','#7f868d']);rr(g,-16,3,32,14,3);g.fill();
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1;for(let y=6;y<17;y+=3.5)line(g,-16,y,16,y);
+  const gr=g.createRadialGradient(-8,-20,3,0,-12,30);if(bt){gr.addColorStop(0,'rgba(150,150,150,.7)');gr.addColorStop(1,'rgba(70,70,70,.8)');}
+  else{const a=Math.min(1,br);gr.addColorStop(0,`rgba(255,${252-20*a},${235-120*a},${.5+.45*a})`);gr.addColorStop(1,`rgba(${200+55*a},${215+25*a},${230-80*a},${.55+.35*a})`);}
+  g.fillStyle=gr;g.beginPath();g.arc(0,-14,28,PI*0.62,PI*2.38);g.lineTo(9,4);g.lineTo(-9,4);g.closePath();g.fill();g.strokeStyle='rgba(110,125,140,.9)';g.lineWidth=1.3;g.stroke();
+  g.strokeStyle='#777';g.lineWidth=1.3;line(g,-5,4,-8,-12);line(g,5,4,8,-12);
+  const fc=bt?'#2b2b2b':br>0.03?`rgb(255,${200+Math.min(55,br*55)},${80+Math.min(150,br*170)})`:'#7a6a55';
+  g.strokeStyle=fc;g.lineWidth=br>0.03?2.2:1.6;g.beginPath();g.moveTo(-8,-12);for(let i=1;i<=8;i++){const x=-8+i*2,y=-12+(i%2?-3:3);if(bt&&i===5){g.stroke();g.beginPath();g.moveTo(x,y+4);continue;}g.lineTo(x,y);}g.stroke();
+  if(bt){g.fillStyle='rgba(30,30,30,.35)';g.beginPath();g.ellipse(4,-26,12,7,0,0,2*PI);g.fill();}
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2.5;g.beginPath();g.arc(0,-14,21,PI*1.1,PI*1.4);g.stroke();},
+ glow(g,c){const b=Math.min(1,(c.r&&c.r.br)||0);if(b<0.03||c.st.burnt)return;const R=22+80*b;const gr=g.createRadialGradient(0,-14,4,0,-14,R);gr.addColorStop(0,`rgba(255,240,150,${0.85*b})`);gr.addColorStop(.4,`rgba(255,210,80,${0.4*b})`);gr.addColorStop(1,'rgba(255,200,60,0)');g.fillStyle=gr;ring(g,0,-14,R);g.fill();},
+ sym(g,c){const y=30,b=Math.min(1,(c.r&&c.r.br)||0);leads(g,this,14);if(b>0.03){g.fillStyle=`rgba(255,205,0,${0.25+0.7*b})`;ring(g,0,y,14);g.fill();}sk(g);g.strokeStyle=c.st.burnt?'#c0392b':INK;ring(g,0,y,14);g.stroke();const k=9.9;line(g,-k,y-k,k,y+k);line(g,-k,y+k,k,y-k);stxt(g,c,0,y-26,num(BULBS[c.p.b].v,1)+' V');}},
+led:{cat:'load',w:90,h:80,terms:[[-45,24],[45,24]],pol:['+',''],def:{col:'red'},
+ stamp(c,s){if(c.st.burnt)return;const vf=LEDC[c.p.col].vf;if(c.st.on)s(0,1,1/15,vf);else s(0,1,1e-9)},
+ nl(c,res){if(c.st.burnt)return false;const vd=res.v(c,0,1),vf=LEDC[c.p.col].vf;if(!c.st.on){if(vd>vf+1e-6){c.st.on=true;return true}}else if((vd-vf)/15<-1e-9){c.st.on=false;return true}return false},
+ dmg(c,res){if(c.st.burnt||!c.st.on)return false;if(res.i(c.id)>0.045){c.st.burnt=true;c.st.on=false;return true}return false},
+ read(c,res){const V=res.v(c,0,1),I=(c.st.on&&!c.st.burnt)?res.i(c.id):0,br=Math.min(1.2,I/0.015);return{V,I,P:V*I,br,status:c.st.burnt?['no','ledburnt']:br>0.05?['ok','lit']:V<-0.3?['no','ledrev']:['n','dark']}},
+ props:[{k:'col',type:'sel',label:'p_col',opts:()=>Object.keys(LEDC).map(k=>[k,t('col_'+k)])}],
+ label(c){return fmtU(Math.abs(c.r.V||0),'V')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c){const col=LEDC[c.p.col].col,b=Math.min(1,(c.r&&c.r.br)||0),bt=c.st.burnt;
+  leg(g,[[-5,8],[-5,24],[-45,24]]);leg(g,[[5,8],[5,18],[9,24],[45,24]]);
+  g.fillStyle=bt?'#333':shade(col.length===7?col:'#cccccc',-.35);rr(g,-12,4,24,6,2);g.fill();
+  g.beginPath();g.moveTo(-10,6);g.lineTo(-10,-12);g.arc(0,-12,10,PI,0);g.lineTo(10,6);g.closePath();
+  if(bt)g.fillStyle='rgba(40,40,40,.9)';else{const gr=g.createLinearGradient(-10,0,10,0);gr.addColorStop(0,shade(col,-.25+.3*b));gr.addColorStop(.35,shade(col,.35+.5*b));gr.addColorStop(1,shade(col,-.35+.3*b));g.fillStyle=gr;g.globalAlpha=.82+.18*b;}
+  g.fill();g.globalAlpha=1;g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();
+  if(bt){g.strokeStyle='#999';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-18);g.lineTo(1,-10);g.lineTo(-2,-4);g.stroke();}
+  txt(g,c,-36,13,'+','bold 13px system-ui','#c1121f');},
+ glow(g,c){const b=Math.min(1,(c.r&&c.r.br)||0);if(b<0.05||c.st.burnt)return;const col=LEDC[c.p.col].col,n=parseInt(col.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255].join(',');const R=14+46*b;const gr=g.createRadialGradient(0,-10,2,0,-10,R);gr.addColorStop(0,`rgba(${rgb},${0.9*b})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;ring(g,0,-10,R);g.fill();},
+ sym(g,c){const y=24,b=Math.min(1,(c.r&&c.r.br)||0);leads(g,this,9);g.beginPath();g.moveTo(-9,y-10);g.lineTo(-9,y+10);g.lineTo(9,y);g.closePath();if(b>0.05){g.fillStyle=LEDC[c.p.col].col;g.fill();}sk(g);g.strokeStyle=c.st.burnt?'#c0392b':INK;g.stroke();line(g,9,y-10,9,y+10);
+  sk(g,1.5);for(const dx of [0,7]){line(g,dx,y-12,dx+8,y-21);line(g,dx+8,y-21,dx+3,y-20);line(g,dx+8,y-21,dx+7,y-16);}stxt(g,c,-18,y-12,'+');}},
+motor:{cat:'load',w:110,h:84,terms:[[-55,30],[55,30]],R:6,
+ stamp(c,s){s(0,1,1/this.R)},
+ read(c,res){const V=res.v(c,0,1),I=res.i(c.id);return{V,I,P:V*I,spd:I,status:Math.abs(I)>0.02?['ok','spins']:['n','still']}},
+ label(c){return fmtU(Math.abs(c.r.V||0),'V')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c,an){metal(g,-55,30,-26,30);metal(g,26,30,55,30);box(g,-34,22,68,16,'#4b5157',4);
+  const gr=g.createRadialGradient(-9,-18,3,0,-8,30);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(.6,'#9aa2aa');gr.addColorStop(1,'#59616a');g.fillStyle=gr;ring(g,0,-8,29);g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;g.stroke();
+  g.fillStyle='#2f353b';ring(g,0,-8,23);g.fill();
+  g.save();g.translate(0,-8);g.rotate((an&&an.get(c.id))||0);for(let k=0;k<3;k++){g.rotate(2*PI/3);g.fillStyle=k?'#f4a300':'#e63946';g.beginPath();g.ellipse(0,-11,6,11,0.35,0,2*PI);g.fill();}
+  g.fillStyle='#ccc';ring(g,0,0,4.5);g.fill();g.restore();
+  txt(g,c,-40,12,'M','bold 12px system-ui','#33414e');},
+ sym(g,c){const y=30;leads(g,this,16);sk(g);ring(g,0,y,16);g.stroke();txt(g,c,0,y+1,'M','bold 15px system-ui',INK);}},
+buzz:{cat:'load',w:100,h:76,terms:[[-50,26],[50,26]],R:60,
+ stamp(c,s){s(0,1,1/this.R)},
+ read(c,res){const V=res.v(c,0,1),I=res.i(c.id);return{V,I,P:V*I,lvl:Math.min(1,Math.abs(I)/0.06),status:Math.abs(I)>0.015?['ok','buzzing']:['n','silent']}},
+ label(c){return fmtU(Math.abs(c.r.V||0),'V')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c,an,tm){metal(g,-50,26,-24,26);metal(g,24,26,50,26);box(g,-30,14,60,18,'#2b2f33',4);
+  const gr=g.createRadialGradient(-7,-14,2,0,-6,26);gr.addColorStop(0,'#5d646b');gr.addColorStop(1,'#111');g.fillStyle=gr;ring(g,0,-6,25);g.fill();
+  g.strokeStyle='#444';g.lineWidth=2;ring(g,0,-6,16);g.stroke();g.fillStyle='#000';ring(g,0,-6,4.5);g.fill();
+  const lv=(c.r&&c.r.lvl)||0;if(Math.abs((c.r&&c.r.I)||0)>0.015){g.strokeStyle='#f4a300';g.lineWidth=2.2;const ph=((tm||0)*2.2)%1;for(let k=0;k<3;k++){const r=29+((k+ph)%3)*7;g.globalAlpha=(1-((k+ph)%3)/3)*(0.5+0.5*lv);g.beginPath();g.arc(0,-6,r,-0.5,0.5);g.stroke();g.beginPath();g.arc(0,-6,r,PI-0.5,PI+0.5);g.stroke();}g.globalAlpha=1;}},
+ sym(g,c){const y=26;leads(g,this,14);sk(g);g.beginPath();g.arc(0,y,14,PI,2*PI);g.closePath();g.stroke();line(g,-6,y,-6,y+8);line(g,6,y,6,y+8);}},
+res:{cat:'res',w:110,h:36,terms:[[-55,0],[55,0]],def:{v:4},
+ stamp(c,s){s(0,1,1/RES[c.p.v])},
+ read(c,res){const V=res.v(c,0,1),I=res.i(c.id);return{V,I,P:V*I}},
+ props:[{k:'v',type:'sel',label:'p_v',opts:()=>RES.map((r,i)=>[i,fmtU(r,'Ω')])}],
+ label(c){return fmtU(RES[c.p.v],'Ω')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c){leg(g,[[-55,0],[55,0]]);g.fillStyle=lg(g,0,-10,0,10,['#b99a63','#f6e3bb','#c9a873']);rr(g,-29,-10,58,20,9);g.fill();g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1;g.stroke();
+  const R=RES[c.p.v],e=Math.floor(Math.log10(R)+1e-9),d=Math.round(R/Math.pow(10,e-1)),bs=[Math.floor(d/10),d%10,e-1];
+  bs.forEach((b,i)=>{g.fillStyle=BANDC[b];g.fillRect(-18+i*9,-10,5,20);});g.fillStyle='#d4af37';g.fillRect(14,-10,5,20);},
+ sym(g,c){leads(g,this,20);sk(g);g.strokeRect(-20,-7,40,14);stxt(g,c,0,-18,fmtU(RES[c.p.v],'Ω'));}},
+rheo:{cat:'res',w:130,h:60,terms:[[-65,14],[65,14]],def:{pos:0.5},
+ stamp(c,s){s(0,1,1/rheoR(c.p.pos))},
+ read(c,res){const V=res.v(c,0,1),I=res.i(c.id);return{V,I,P:V*I}},
+ props:[{k:'pos',type:'range',min:0,max:1,step:0.01,label:'p_pos',show:v=>fmtU(rheoR(v),'Ω')}],
+ label(c){return fmtU(rheoR(c.p.pos),'Ω')+' · '+fmtU(Math.abs(c.r.I||0),'A')},
+ hx:c=>-44+c.p.pos*88,
+ handle(c,lp){return lp.y<-2&&Math.abs(lp.x-this.hx(c))<15},
+ knob(c,lp){c.p.pos=Math.max(0,Math.min(1,Math.round((lp.x+44)/88*100)/100));},
+ draw(g,c){metal(g,-65,14,-54,14);metal(g,54,14,65,14);box(g,-58,-30,116,54,'#3b4249',7);
+  g.fillStyle=lg(g,0,-16,0,4,['#cbbf9f','#f4ecd8','#b9ab88']);rr(g,-48,-16,96,20,9);g.fill();
+  g.strokeStyle='#8a6a3a';g.lineWidth=1.3;for(let x=-44;x<=44;x+=3)line(g,x,-15,x+2,3);
+  metal(g,-50,-24,50,-24,3);const sx=this.hx(c);
+  g.strokeStyle='#ddd';g.lineWidth=2;line(g,sx,-14,sx,-6);
+  g.fillStyle=lg(g,sx-8,0,sx+8,0,['#163a66','#3f7fc4','#163a66']);rr(g,sx-8,-32,16,20,4);g.fill();g.fillStyle='#e63946';ring(g,sx,-33,5.5);g.fill();
+  g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(-50,18);g.lineTo(50,10);g.lineTo(50,18);g.closePath();g.fill();},
+ sym(g,c){const y=14;leads(g,this,20);sk(g);g.strokeRect(-20,y-7,40,14);sk(g,1.6);line(g,-22,y+14,20,y-14);line(g,20,y-14,12,y-13);line(g,20,y-14,19,y-6);stxt(g,c,0,y+24,fmtU(rheoR(c.p.pos),'Ω'));}},
+mat:{cat:'res',w:130,h:64,terms:[[-65,12],[65,12]],def:{m:'cu'},
+ stamp(c,s){s(0,1,1/MATS[c.p.m].r)},
+ read(c,res){const V=res.v(c,0,1),I=res.i(c.id);const k=matClass(c.p.m);return{V,I,status:[k==='conductor'?'ok':k==='weak'?'n':'no',k]}},
+ props:[{k:'m',type:'sel',label:'p_m',opts:()=>Object.keys(MATS).map(k=>[k,t('m_'+k)])}],
+ always:c=>t('m_'+c.p.m),
+ draw(g,c){metal(g,-65,12,-44,12);metal(g,44,12,65,12);box(g,-56,0,112,26,'#59626b',6);
+  const m=MATS[c.p.m];
+  if(c.p.m==='water'){g.fillStyle='rgba(225,240,250,.6)';rr(g,-28,-30,56,36,5);g.fill();g.strokeStyle='rgba(90,120,150,.8)';g.lineWidth=1.3;g.stroke();g.fillStyle='rgba(80,160,225,.65)';rr(g,-27,-18,54,23,4);g.fill();
+   metal(g,-16,-34,-16,0,3);metal(g,16,-34,16,0,3);}
+  else{g.fillStyle=lg(g,0,-20,0,-2,[shade(m.col,.35),m.col,shade(m.col,-.35)]);rr(g,-34,-20,68,16,3);g.fill();g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1;g.stroke();
+   if(c.p.m==='wood'){g.strokeStyle='rgba(90,50,20,.45)';for(let i=0;i<3;i++){g.beginPath();g.moveTo(-32,-16+i*5);g.bezierCurveTo(-10,-19+i*5,10,-13+i*5,32,-16+i*5);g.stroke();}}}
+  for(const sx of [-1,1]){post(g,sx*44,12,6);g.fillStyle='#8e959c';g.beginPath();const xa=sx*44,xb=sx*(c.p.m==='water'?16:30);g.moveTo(xa,6);g.lineTo(xb,-14);g.lineTo(xb,-6);g.lineTo(xa,14);g.closePath();g.fill();g.strokeStyle='#555';g.lineWidth=1;g.stroke();}},
+ sym(g,c){const y=12;leads(g,this,22);g.fillStyle=MATS[c.p.m].col;g.fillRect(-22,y-8,44,16);sk(g);g.setLineDash([4,3]);g.strokeRect(-22,y-8,44,16);g.setLineDash([]);}},
+amm:meter('A','#24507a',[0.05,0.5,5],(c,res)=>res.i(c.id),{s:(c,s)=>s(0,1,1000)}),
+volt:meter('V','#7a2836',[2,5,15],(c,res)=>res.v(c,0,1),{s:(c,s)=>s(0,1,1e-7)}),
+fuse:{cat:'prot',w:110,h:36,terms:[[-55,0],[55,0]],def:{f:1},
+ stamp(c,s){if(!c.st.blown)s(0,1,100)},
+ dmg(c,res){if(c.st.blown)return false;if(Math.abs(res.i(c.id))>FUSES[c.p.f]){c.st.blown=true;return true}return false},
+ read(c,res){const I=c.st.blown?0:res.i(c.id);return{V:res.v(c,0,1),I,status:c.st.blown?['no','blown']:null}},
+ props:[{k:'f',type:'sel',label:'p_f',opts:()=>FUSES.map((f,i)=>[i,num(f,1)+' A'])}],
+ label(c){return fmtU(Math.abs(c.r.I||0),'A')},
+ draw(g,c){leg(g,[[-55,0],[-30,0]]);leg(g,[[30,0],[55,0]]);
+  g.fillStyle='rgba(205,232,246,.65)';rr(g,-23,-9,46,18,3);g.fill();g.strokeStyle='rgba(90,130,160,.7)';g.lineWidth=1;g.stroke();
+  if(c.st.blown){g.fillStyle='rgba(40,40,40,.45)';g.beginPath();g.ellipse(0,0,12,6,0,0,2*PI);g.fill();g.strokeStyle='#555';g.lineWidth=1.3;line(g,-23,0,-7,2);line(g,7,-2,23,0);}
+  else{g.strokeStyle='#6c6c6c';g.lineWidth=1.3;g.beginPath();g.moveTo(-23,0);for(let x=-20;x<=23;x+=3)g.lineTo(x,Math.sin(x/3)*1.6);g.stroke();}
+  for(const x of [-32,22]){g.fillStyle=lg(g,0,-10,0,10,['#7d848b','#eef1f3','#7d848b']);rr(g,x,-10,10,20,2);g.fill();}
+  txt(g,c,0,-17,num(FUSES[c.p.f],1)+' A','600 10px system-ui','#33414e');},
+ sym(g,c){leads(g,this,18);sk(g);g.strokeRect(-18,-6,36,12);if(c.st.blown){line(g,-18,0,-5,0);line(g,5,0,18,0);}else line(g,-18,0,18,0);stxt(g,c,0,-17,num(FUSES[c.p.f],1)+' A');}},
+node:{cat:'prot',w:24,h:24,terms:[[0,0]],
+ draw(g,c){g.fillStyle=lg(g,0,-12,0,12,['#555b61','#2e3338']);ring(g,0,0,12);g.fill();},
+ sym(g,c){}}
+};
+function meter(L1,col,ranges,val,o){return{cat:'meas',w:110,h:100,terms:[[-55,32],[55,32]],pol:['+','-'],
+ stamp:o.s,
+ read(c,res){const v=val(c,res);return L1==='A'?{I:v,val:v}:{V:v,val:v}},
+ draw(g,c){metal(g,-55,32,-50,32);metal(g,50,32,55,32);box(g,-52,-48,104,94,col,10);
+  g.fillStyle='#fbfbf4';rr(g,-44,-41,88,48,6);g.fill();
+  const v=(c.r&&c.r.val)||0,av=Math.abs(v),rg=ranges.find(r=>av<=r*1.0001)||ranges[ranges.length-1];
+  const a0=PI*1.2,a1=PI*1.8,cx=0,cy=6,R=36;g.strokeStyle='#333';g.lineWidth=1.4;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+  for(let i=0;i<=10;i++){const a=a0+(a1-a0)*i/10,l=i%5?4:8;line(g,cx+Math.cos(a)*R,cy+Math.sin(a)*R,cx+Math.cos(a)*(R-l),cy+Math.sin(a)*(R-l));}
+  g.strokeStyle='#c1121f';g.lineWidth=1.6;g.beginPath();g.arc(cx,cy,R-1,a0+(a1-a0)*0.85,a1);g.stroke();
+  const f=Math.max(-0.06,Math.min(1.06,v/rg)),a=a0+(a1-a0)*f;g.strokeStyle='#d00';g.lineWidth=2;line(g,cx,cy,cx+Math.cos(a)*(R-3),cy+Math.sin(a)*(R-3));g.fillStyle='#222';ring(g,cx,cy,3.5);g.fill();
+  txt(g,c,0,-9,L1,'bold 15px system-ui','#222');txt(g,c,-34,-1,'0','600 9px system-ui','#444');txt(g,c,33,-1,num(rg,rg<0.1?2:rg<1?1:0),'600 9px system-ui','#444');
+  g.fillStyle='#1c2b1f';rr(g,-34,13,68,22,4);g.fill();txt(g,c,0,24.5,fmtU(v,L1),'bold 13px ui-monospace,Consolas,monospace','#7CFF8A');
+  txt(g,c,-41,40,'+','bold 12px system-ui','#fff');txt(g,c,41,40,'−','bold 12px system-ui','#fff');},
+ sym(g,c){const y=32;leads(g,this,16);sk(g);ring(g,0,y,16);g.stroke();txt(g,c,0,y+1,L1,'bold 15px system-ui',INK);stxt(g,c,-22,y-13,'+');stxt(g,c,0,y-26,fmtU((c.r&&c.r.val)||0,L1));}};}
+const CATS=[['src',['aa','flat','b9','psu']],['sw',['sw','push','sw2']],['load',['bulb','led','motor','buzz']],['res',['res','rheo','mat']],['meas',['amm','volt']],['prot',['fuse','node']]];
+
+/* ====================== SIMULATION ====================== */
+function solve(n,els){
+ const A=[];for(let i=0;i<n;i++){A.push(new Float64Array(n));A[i][i]=1e-9;}const b=new Float64Array(n);
+ for(const el of els){const{n1,n2,g,e}=el;if(n1===n2)continue;A[n1][n1]+=g;A[n2][n2]+=g;A[n1][n2]-=g;A[n2][n1]-=g;b[n1]+=g*e;b[n2]-=g*e;}
+ for(let k=0;k<n;k++){let p=k,m=Math.abs(A[k][k]);for(let i=k+1;i<n;i++){const v=Math.abs(A[i][k]);if(v>m){m=v;p=i}}
+  if(m===0)continue;if(p!==k){const tA=A[p];A[p]=A[k];A[k]=tA;const tb=b[p];b[p]=b[k];b[k]=tb;}
+  const Ak=A[k],piv=Ak[k];for(let i=k+1;i<n;i++){const Ai=A[i],f=Ai[k]/piv;if(f===0)continue;for(let j=k;j<n;j++)Ai[j]-=f*Ak[j];b[i]-=f*b[k];}}
+ const x=new Float64Array(n);for(let k=n-1;k>=0;k--){let s=b[k];const Ak=A[k];for(let j=k+1;j<n;j++)s-=Ak[j]*x[j];x[k]=Ak[k]?s/Ak[k]:0;}return x;}
+function simulate(cc,quiet,events){
+ const idx=new Map();let n=0;const ids=new Set();
+ for(const c of cc.comps){c.st=c.st||{};ids.add(c.id);DEF[c.type].terms.forEach((_,i)=>idx.set(c.id+':'+i,n++));}
+ const N=(id,tt)=>idx.get(id+':'+tt);
+ const wires=cc.wires.filter(w=>ids.has(w.a.c)&&ids.has(w.b.c)&&N(w.a.c,w.a.t)!==undefined&&N(w.b.c,w.b.t)!==undefined);
+ let res;
+ const run=()=>{const els=[];
+  for(const w of wires)els.push({n1:N(w.a.c,w.a.t),n2:N(w.b.c,w.b.t),g:500,e:0,own:w.id});
+  for(const c of cc.comps){const d=DEF[c.type];if(d.stamp)d.stamp(c,(a,b,g,e)=>els.push({n1:N(c.id,a),n2:N(c.id,b),g,e:e||0,own:c.id}));}
+  const V=solve(n,els);const own=new Map();
+  for(const el of els){el.i=el.g*(V[el.n1]-V[el.n2]-el.e);let l=own.get(el.own);if(!l)own.set(el.own,l=[]);l.push(el);}
+  return{V,els,own,v(c,a,b){return V[N(c.id,a)]-V[N(c.id,b)]},i(id){let s=0;for(const el of (own.get(id)||[]))s+=el.i;return s}};};
+ for(let outer=0;outer<12;outer++){
+  for(let it=0;it<40;it++){res=run();let ch=false;for(const c of cc.comps){const d=DEF[c.type];if(d.nl&&d.nl(c,res))ch=true;}if(!ch)break;}
+  let dm=false;for(const c of cc.comps){const d=DEF[c.type];if(d.dmg&&d.dmg(c,res)){dm=true;if(!quiet&&events)events.push(c);}}
+  if(!dm)break;}
+ for(const c of cc.comps){const d=DEF[c.type];c.r=d.read?d.read(c,res):{};}
+ return res;}
+
+/* ====================== EXPERIMENTS ====================== */
+const EXPS=[
+ {id:'e1',parts:[['flat',-220,90],['sw',0,-110],['bulb',220,80]],check:cc=>ctrl(cc,'sw','bulb',x=>x.r.br>0.1,x=>x.r.br<0.02)},
+ {id:'e2',parts:[['flat',-240,110],['sw',-60,-120],['bulb',110,-120],['bulb',240,70]],check:cc=>{const s=simAll(cc);const bs=of(s,'bulb');for(const a of bs)for(const b of bs){if(a===b)continue;if(a.r.br>0.02&&b.r.br>0.02&&Math.abs(a.r.I-b.r.I)<1e-3*Math.max(1,Math.abs(a.r.I)*1000)){const s2=simAll(cc,x=>{get(x,a.id).st.burnt=true});if(get(s2,b.id).r.br<0.003)return true;}}return false;}},
+ {id:'e3',parts:[['flat',-260,10],['sw',-90,-150],['bulb',110,-110],['bulb',110,110]],check:cc=>{const s=simAll(cc);const bs=of(s,'bulb');for(const a of bs)for(const b of bs){if(a===b)continue;if(a.r.br>0.1&&b.r.br>0.1){const s2=simAll(cc,x=>{get(x,a.id).st.burnt=true});if(get(s2,b.id).r.br>0.1)return true;}}return false;}},
+ {id:'e4',parts:[['flat',-290,110],['sw2',-150,-110],['sw2',150,-110,null,2],['bulb',40,140]],check:cc=>{const s=of(cc,'sw2');for(const a of s)for(const b of s){if(a===b)continue;for(const bl of of(cc,'bulb')){const L=(p,q)=>get(simAll(cc,x=>{get(x,a.id).p.pos=p;get(x,b.id).p.pos=q}),bl.id).r.br>0.1;const l00=L(0,0),l01=L(0,1),l10=L(1,0),l11=L(1,1);if(l00!==l10&&l00!==l01&&l11!==l10&&l11!==l01)return true;}}return false;}},
+ {id:'e5',parts:[['flat',-220,90],['mat',0,-110],['bulb',220,80]],check:cc=>{for(const m of of(cc,'mat'))for(const bl of of(cc,'bulb')){const a=get(simAll(cc,x=>{get(x,m.id).p.m='cu'}),bl.id).r.br,b=get(simAll(cc,x=>{get(x,m.id).p.m='plastic'}),bl.id).r.br;if(a>0.1&&b<0.01)return true;}return false;}},
+ {id:'e6',parts:[['flat',-260,100],['sw',-90,-140],['bulb',110,-130],['amm',250,70],['volt',60,150]],check:cc=>{const s=simAll(cc);const bs=of(s,'bulb').filter(b=>b.r.br>0.02);const okA=of(s,'amm').some(a=>a.r.val>1e-3&&bs.some(b=>Math.abs(Math.abs(b.r.I)-a.r.val)<0.02*a.r.val+1e-4));const okV=of(s,'volt').some(v=>v.r.val>0.1&&bs.some(b=>Math.abs(Math.abs(b.r.V)-v.r.val)<0.05*v.r.val+0.01));return okA&&okV;}},
+ {id:'e7',parts:[['flat',-220,90],['res',0,-110],['led',200,60]],check:cc=>of(simAll(cc),'led').some(l=>!l.st.burnt&&l.r.I>0.002&&l.r.I<0.03)},
+ {id:'e8',parts:[['flat',-250,100],['fuse',-80,-120],['sw',110,-120],['bulb',230,80]],check:cc=>of(cc,'fuse').some(f=>f.st.blown)},
+ {id:'e9',parts:[['flat',-220,90],['rheo',0,-110],['bulb',220,80]],check:cc=>{for(const r of of(cc,'rheo'))for(const bl of of(cc,'bulb')){const a=get(simAll(cc,x=>{get(x,r.id).p.pos=0}),bl.id).r.br,b=get(simAll(cc,x=>{get(x,r.id).p.pos=1}),bl.id).r.br;if(a>0.2&&a-b>0.3)return true;}return false;}},
+ {id:'e10',parts:[['flat',-220,90],['sw',0,-110],['motor',220,70]],check:cc=>ctrl(cc,'sw','motor',x=>Math.abs(x.r.I)>0.05,x=>Math.abs(x.r.I)<0.005)}
+];
+const of=(cc,ty)=>cc.comps.filter(c=>c.type===ty);
+const get=(cc,id)=>cc.comps.find(c=>c.id===id);
+function simAll(cc,mod){const cl=JSON.parse(JSON.stringify({comps:cc.comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,rot:c.rot,p:c.p,st:{burnt:c.st&&c.st.burnt,blown:c.st&&c.st.blown}})),wires:cc.wires}));
+ for(const c of cl.comps){if(c.type==='sw')c.p.on=true;if(c.type==='push')c.st.pr=true;}
+ if(mod)mod(cl);simulate(cl,true);return cl;}
+function ctrl(cc,swT,loadT,onF,offF){for(const s of of(cc,swT))for(const l of of(cc,loadT)){const a=get(simAll(cc),l.id),b=get(simAll(cc,x=>{get(x,s.id).p.on=false}),l.id);if(onF(a)&&offF(b))return true;}return false;}
+</script>
+
+<script id="ui">
+'use strict';
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d');
+let circ={comps:[],wires:[]},nextId=1;
+let mode='real',showVals=true,electrons=false,sound=true;
+let cam={x:-450,y:-280,z:1},W=0,H=0,dpr=1;
+let sel=null,drag=null,hover=null,dirty=true,curExp=null,evts=[];
+const anim=new Map(),phase=new Map();let tm=0;
+const WCOL=['#d62828','#1d1d1d','#1f6feb','#e9b400','#2a9d3a','#e76f00'];let wci=0;
+
+/* ---------- storage ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>lsSet('elektrolab-circ',pack()),300);}
+function pack(){return{app:'elektrolab',v:1,comps:circ.comps.map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,rot:c.rot,p:c.p,st:{burnt:!!c.st.burnt,blown:!!c.st.blown}})),wires:circ.wires}}
+function unpack(o){if(!o||!Array.isArray(o.comps)||!Array.isArray(o.wires))return false;
+ const comps=o.comps.filter(c=>DEF[c.type]).map(c=>({id:String(c.id),type:c.type,x:+c.x||0,y:+c.y||0,rot:(c.rot|0)%4,p:Object.assign({},DEF[c.type].def||{},c.p||{}),st:{burnt:!!(c.st&&c.st.burnt),blown:!!(c.st&&c.st.blown)}}));
+ const ids=new Set(comps.map(c=>c.id));
+ const wires=o.wires.filter(w=>w&&w.a&&w.b&&ids.has(String(w.a.c))&&ids.has(String(w.b.c))).map(w=>({id:String(w.id),a:{c:String(w.a.c),t:w.a.t|0},b:{c:String(w.b.c),t:w.b.t|0},col:w.col||WCOL[0]}));
+ circ={comps,wires};let mx=0;for(const x of [...comps,...wires]){const m=+String(x.id).replace(/\D/g,'');if(m>mx)mx=m;}nextId=mx+1;sel=null;dirty=true;return true;}
+const uid=p=>p+(nextId++);
+function mk(type,x,y,p){return{id:uid('c'),type,x,y,rot:0,p:Object.assign({},DEF[type].def||{},p||{}),st:{}}}
+
+/* ---------- geometry ---------- */
+function rotP(x,y,r){switch(r){case 1:return[-y,x];case 2:return[-x,-y];case 3:return[y,-x];default:return[x,y]}}
+function termPos(c,i){const[x,y]=DEF[c.type].terms[i];const[a,b]=rotP(x,y,c.rot);return{x:c.x+a,y:c.y+b}}
+function toLocal(c,p){const[a,b]=rotP(p.x-c.x,p.y-c.y,(4-c.rot)%4);return{x:a,y:b}}
+function byId(id){return circ.comps.find(c=>c.id===id)}
+function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/cam.z+cam.x,y:(e.clientY-r.top)/cam.z+cam.y}}
+function hitTerm(p,rad){rad=rad||13;for(let k=circ.comps.length-1;k>=0;k--){const c=circ.comps[k];const n=DEF[c.type].terms.length;for(let i=0;i<n;i++){const q=termPos(c,i);if(Math.hypot(q.x-p.x,q.y-p.y)<rad)return{c:c.id,t:i}}}return null}
+function hitComp(p){for(let k=circ.comps.length-1;k>=0;k--){const c=circ.comps[k],d=DEF[c.type],l=toLocal(c,p);if(Math.abs(l.x)<d.w/2+3&&Math.abs(l.y)<d.h/2+3)return c}return null}
+function wirePts(w){const A=termPos(byId(w.a.c),w.a.t),B=termPos(byId(w.b.c),w.b.t);const pts=[];
+ if(mode==='schema'){const ca=byId(w.a.c),cb=byId(w.b.c),da=tDir(ca,w.a.t),db=tDir(cb,w.b.t),S=20;
+  const A2={x:A.x+da[0]*S,y:A.y+da[1]*S},B2={x:B.x+db[0]*S,y:B.y+db[1]*S};const mx=Math.round((A2.x+B2.x)/20)*10,my=Math.round((A2.y+B2.y)/20)*10;
+  const cands=[[{x:mx,y:A2.y},{x:mx,y:B2.y}],[{x:A2.x,y:my},{x:B2.x,y:my}],[{x:B2.x,y:A2.y}],[{x:A2.x,y:B2.y}]];for(const o of [40,80,130,190]){const yb=Math.max(A2.y,B2.y)+o,yt=Math.min(A2.y,B2.y)-o,xl=Math.min(A2.x,B2.x)-o,xr=Math.max(A2.x,B2.x)+o;cands.push([{x:A2.x,y:yb},{x:B2.x,y:yb}],[{x:A2.x,y:yt},{x:B2.x,y:yt}],[{x:xl,y:A2.y},{x:xl,y:B2.y}],[{x:xr,y:A2.y},{x:xr,y:B2.y}]);}
+  let best=null,bc=1e18;for(const mid of cands){const P=[A,A2,...mid,B2,B],sm=dens(P);let cost=0;for(const p of sm)for(const c of circ.comps){const d=DEF[c.type],l=toLocal(c,p);if(Math.abs(l.x)<d.w/2-4&&Math.abs(l.y)<d.h/2-4){cost+=60;}}
+   for(let i=1;i<P.length;i++)cost+=Math.abs(P[i].x-P[i-1].x)+Math.abs(P[i].y-P[i-1].y);if(cost<bc){bc=cost;best=sm;}}
+  return best;}
+ else{const d=Math.hypot(B.x-A.x,B.y-A.y),sag=Math.min(90,d*0.28)+14;const c1={x:A.x+(B.x-A.x)*0.25,y:A.y+sag},c2={x:A.x+(B.x-A.x)*0.75,y:B.y+sag};const n=Math.max(12,Math.ceil(d/10));
+  for(let k=0;k<=n;k++){const s=k/n,u=1-s;pts.push({x:u*u*u*A.x+3*u*u*s*c1.x+3*u*s*s*c2.x+s*s*s*B.x,y:u*u*u*A.y+3*u*u*s*c1.y+3*u*s*s*c2.y+s*s*s*B.y});}}
+ return pts;}
+function tDir(c,i){const[x,y]=DEF[c.type].terms[i];if(!x&&!y)return[0,0];const d=Math.abs(x)>=Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)];const r=rotP(d[0],d[1],c.rot);return[r[0]+0,r[1]+0];}
+function dens(P){const out=[];for(let i=0;i<P.length-1;i++){const p=P[i],q=P[i+1],n=Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/8));for(let k=0;k<n;k++)out.push({x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n});}out.push(P[P.length-1]);return out;}
+let wcache=null;function wp(w){if(wcache){let v=wcache.get(w.id);if(!v){v=wirePts(w);wcache.set(w.id,v);}return v;}return wirePts(w);}
+function hitWire(p){const tol=7/Math.min(1,cam.z);for(let k=circ.wires.length-1;k>=0;k--){const w=circ.wires[k],pts=wp(w);for(let i=0;i<pts.length-1;i++){if(segD(p,pts[i],pts[i+1])<tol)return w}}return null}
+function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let s=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;s=Math.max(0,Math.min(1,s));return Math.hypot(p.x-a.x-s*dx,p.y-a.y-s*dy)}
+const snap=v=>Math.round(v/10)*10;
+
+/* ---------- sound ---------- */
+let ac=null,bz=null;
+function audio(){if(!sound)return null;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){ac=null}return ac}
+function sPop(){const a=audio();if(!a)return;try{const len=a.sampleRate*0.18,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=a.createBufferSource(),gn=a.createGain();gn.gain.value=0.35;s.buffer=buf;s.connect(gn).connect(a.destination);s.start();}catch(e){}}
+function sClick(){const a=audio();if(!a)return;try{const o=a.createOscillator(),gn=a.createGain();o.type='square';o.frequency.value=1600;gn.gain.setValueAtTime(0.06,a.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+0.04);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+0.05);}catch(e){}}
+function sBuzz(l){if(!ac||!sound||l<=0){if(bz){try{bz.g.gain.setTargetAtTime(0,ac.currentTime,0.02)}catch(e){}}return}
+ try{if(!bz){const o=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),gn=ac.createGain();o.type='square';o.frequency.value=440;m.frequency.value=30;mg.gain.value=40;m.connect(mg).connect(o.frequency);gn.gain.value=0;o.connect(gn).connect(ac.destination);o.start();m.start();bz={o,g:gn};}
+  bz.g.gain.setTargetAtTime(0.035*Math.min(1,l),ac.currentTime,0.03);}catch(e){}}
+
+/* ---------- rendering ---------- */
+function resize(){const r=$('#stage').getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+function draw(){wcache=new Map();
+ g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=mode==='schema'?'#ffffff':'#dde5ec';g.fillRect(0,0,W,H);
+ const z=cam.z,step=20;if(z*step>7){g.fillStyle=mode==='schema'?'#e3e8ee':'#c5d0da';const x0=Math.floor(cam.x/step)*step,y0=Math.floor(cam.y/step)*step;const r=Math.max(0.8,1.1*z);
+  for(let x=x0;x<cam.x+W/z;x+=step)for(let y=y0;y<cam.y+H/z;y+=step){g.fillRect((x-cam.x)*z-r/2,(y-cam.y)*z-r/2,r,r);}}
+ g.setTransform(dpr*z,0,0,dpr*z,-cam.x*z*dpr,-cam.y*z*dpr);
+ // components
+ for(const c of circ.comps){const d=DEF[c.type];g.save();g.translate(c.x,c.y);g.rotate(c.rot*PI/2);
+  if(mode==='schema'){d.sym(g,c);sk(g);for(const[x,y]of d.terms){g.fillStyle='#fff';ring(g,x,y,3.5);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();}}
+  else{d.draw(g,c,anim,tm);d.terms.forEach(([x,y],i)=>screw(g,x,y,d.pol&&d.pol[i]));
+   if(c.r&&c.r.short){g.strokeStyle=`rgba(230,40,30,${0.5+0.4*Math.sin(tm*8)})`;g.lineWidth=5;rr(g,-d.w/2-4,-d.h/2-4,d.w+8,d.h+8,10);g.stroke();}}
+  if(sel&&sel.id===c.id){g.setLineDash([6,4]);g.strokeStyle='#1f6feb';g.lineWidth=2/z;rr(g,-d.w/2-7,-d.h/2-7,d.w+14,d.h+14,8);g.stroke();g.setLineDash([]);}
+  g.restore();}
+ if(mode==='real')for(const c of circ.comps){const d=DEF[c.type];if(!d.glow)continue;g.save();g.translate(c.x,c.y);g.rotate(c.rot*PI/2);d.glow(g,c);g.restore();}
+ // wires
+ const cnt=new Map();
+ for(const w of circ.wires){for(const e of [w.a,w.b]){const k=e.c+':'+e.t;cnt.set(k,(cnt.get(k)||0)+1);}}
+ for(const w of circ.wires){const pts=wp(w),isS=sel&&sel.id===w.id;g.lineJoin='round';g.lineCap='round';
+  const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));};
+  if(mode==='schema'){path();g.strokeStyle=isS?'#1f6feb':INK;g.lineWidth=isS?3.5:2;g.stroke();}
+  else{path();if(isS){g.strokeStyle='rgba(31,111,235,.45)';g.lineWidth=13;g.stroke();}g.strokeStyle=shade(w.col,-.5);g.lineWidth=7;g.stroke();g.strokeStyle=w.col;g.lineWidth=5;g.stroke();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.4;g.stroke();
+   for(const p of [pts[0],pts[pts.length-1]]){g.fillStyle=shade(w.col,-.2);ring(g,p.x,p.y,5.5);g.fill();g.fillStyle='rgba(255,255,255,.35)';ring(g,p.x-1.5,p.y-1.5,1.8);g.fill();}}}
+ if(mode==='schema'){g.fillStyle=INK;for(const[k,n]of cnt){if(n<2)continue;const[id,tt]=k.split(':');const c=byId(id);if(!c)continue;const p=termPos(c,+tt);ring(g,p.x,p.y,4.5);g.fill();}}
+ // current dots
+ const res=lastRes;if(res){for(const w of circ.wires){const I=wireI(w.id);if(Math.abs(I)<2e-4)continue;const pts=wp(w);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));const Ltot=cum[cum.length-1],sp=22;let ph=phase.get(w.id)||0;
+  g.fillStyle=electrons?'#5ec8ff':'#ffe14a';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;let j=0;
+  for(let s=((ph%sp)+sp)%sp;s<Ltot;s+=sp){while(j<cum.length-2&&cum[j+1]<s)j++;const f=(s-cum[j])/((cum[j+1]-cum[j])||1),x=pts[j].x+(pts[j+1].x-pts[j].x)*f,y=pts[j].y+(pts[j+1].y-pts[j].y)*f;ring(g,x,y,mode==='schema'?2.6:3.2);g.fill();g.stroke();}}}
+ // labels
+ g.font='600 11.5px system-ui';g.textAlign='center';g.textBaseline='middle';
+ for(const c of circ.comps){const d=DEF[c.type];let s=null;if(d.always)s=d.always(c);else if(showVals&&d.label&&c.r)s=d.label(c);if(!s)continue;
+  const ext=(c.rot%2?d.w:d.h)/2,x=c.x,y=c.y+ext+15;const tw=g.measureText(s).width+12;g.fillStyle='rgba(255,255,255,.92)';rr(g,x-tw/2,y-10,tw,20,6);g.fill();g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;g.stroke();g.fillStyle='#1b2733';g.fillText(s,x,y+0.5);}
+ // hover terminal & temp wire
+ if(hover){const c=byId(hover.c);if(c){const p=termPos(c,hover.t);g.strokeStyle='#1f6feb';g.lineWidth=3/z;ring(g,p.x,p.y,13);g.stroke();}}
+ if(drag&&drag.kind==='wire'){const c=byId(drag.from.c),A=termPos(c,drag.from.t);g.setLineDash([8,6]);g.strokeStyle=WCOL[wci%WCOL.length];g.lineWidth=4;g.beginPath();g.moveTo(A.x,A.y);const d=Math.hypot(drag.x-A.x,drag.y-A.y),sag=mode==='schema'?0:Math.min(60,d*0.2);g.bezierCurveTo(A.x+(drag.x-A.x)*0.3,A.y+sag,drag.x-(drag.x-A.x)*0.3,drag.y+sag,drag.x,drag.y);g.stroke();g.setLineDash([]);g.fillStyle='#1f6feb';ring(g,drag.x,drag.y,5);g.fill();}
+}
+let lastRes=null,wireMap=new Map();
+function wireI(id){return wireMap.get(id)||0}
+function afterSim(res){lastRes=res;wireMap=new Map();for(const el of res.els)if(el.own[0]==='w')wireMap.set(el.own,(wireMap.get(el.own)||0)+el.i);
+ for(const c of evts)if(c.st.burnt||c.st.blown)sPop();evts=[];
+ const sh=circ.comps.some(c=>c.r&&c.r.short);const wn=$('#warn');wn.style.display=sh?'flex':'none';if(sh)wn.textContent='⚠ '+t('short');
+ let bl=0;for(const c of circ.comps)if(c.type==='buzz'&&c.r&&Math.abs(c.r.I)>0.015)bl=Math.max(bl,c.r.lvl);sBuzz(bl);
+ updReadings();$('#empty').style.display=circ.comps.length?'none':'block';}
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tm+=dt;
+ if(dirty){dirty=false;const r=simulate(circ,false,evts);afterSim(r);}
+ for(const c of circ.comps)if(c.type==='motor'&&c.r){anim.set(c.id,(anim.get(c.id)||0)+Math.max(-30,Math.min(30,c.r.I*18))*dt);}
+ for(const w of circ.wires){const I=wireI(w.id);if(Math.abs(I)<2e-4)continue;const v=Math.min(150,30+55*Math.log10(1+Math.abs(I)*200))*Math.sign(I)*(electrons?-1:1);phase.set(w.id,((phase.get(w.id)||0)+v*dt)%22000);}
+ draw();requestAnimationFrame(frame);}
+
+/* ---------- interaction ---------- */
+function markChanged(){dirty=true;save();}
+cv.addEventListener('pointerdown',e=>{audio();cv.setPointerCapture(e.pointerId);const p=toWorld(e);const tr=e.pointerType==='touch'?20:13;
+ const th=hitTerm(p,tr);
+ if(th){drag={kind:'wire',from:th,x:p.x,y:p.y};return;}
+ const c=hitComp(p);
+ if(c){select({kind:'c',id:c.id});const i=circ.comps.indexOf(c);circ.comps.splice(i,1);circ.comps.push(c);const d=DEF[c.type];
+  if(mode==='real'&&d.handle&&d.handle(c,toLocal(c,p))){drag={kind:'knob',c};d.knob(c,toLocal(c,p));renderProps();markChanged();return;}
+  drag={kind:'move',c,ox:p.x-c.x,oy:p.y-c.y,sx:e.clientX,sy:e.clientY,moved:false};if(d.down){d.down(c);sClick();dirty=true;}return;}
+ const w=hitWire(p);if(w){select({kind:'w',id:w.id});drag=null;return;}
+ select(null);drag={kind:'pan',sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y};cv.style.cursor='grabbing';});
+cv.addEventListener('pointermove',e=>{const p=toWorld(e);
+ if(!drag){hover=hitTerm(p,e.pointerType==='touch'?20:13);const c=hover?null:hitComp(p);cv.style.cursor=hover?'crosshair':c?(DEF[c.type].click&&mode?'pointer':'move'):hitWire(p)?'pointer':'default';return;}
+ if(drag.kind==='move'){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>5)drag.moved=true;if(drag.moved){drag.c.x=snap(p.x-drag.ox);drag.c.y=snap(p.y-drag.oy);}}
+ else if(drag.kind==='knob'){DEF[drag.c.type].knob(drag.c,toLocal(drag.c,p));updProp();dirty=true;}
+ else if(drag.kind==='wire'){drag.x=p.x;drag.y=p.y;hover=hitTerm(p,e.pointerType==='touch'?20:13);if(hover&&hover.c===drag.from.c&&hover.t===drag.from.t)hover=null;}
+ else if(drag.kind==='pan'){cam.x=drag.cx-(e.clientX-drag.sx)/cam.z;cam.y=drag.cy-(e.clientY-drag.sy)/cam.z;}});
+function endDrag(e){if(!drag)return;const p=toWorld(e);
+ if(drag.kind==='move'){const c=drag.c,d=DEF[c.type];if(d.up){d.up(c);dirty=true;}
+  if(!drag.moved&&d.click){d.click(c);sClick();renderProps();markChanged();}else if(drag.moved)save();}
+ else if(drag.kind==='knob'){save();}
+ else if(drag.kind==='wire'){const th=hitTerm(p,e.pointerType==='touch'?20:13),f=drag.from;
+  if(th&&!(th.c===f.c&&th.t===f.t)&&!circ.wires.some(w=>(w.a.c===f.c&&w.a.t===f.t&&w.b.c===th.c&&w.b.t===th.t)||(w.b.c===f.c&&w.b.t===f.t&&w.a.c===th.c&&w.a.t===th.t))){
+   circ.wires.push({id:uid('w'),a:{c:f.c,t:f.t},b:{c:th.c,t:th.t},col:WCOL[wci++%WCOL.length]});sClick();markChanged();}}
+ cv.style.cursor='default';drag=null;hover=null;}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{if(!drag)hover=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0015));},{passive:false});
+cv.addEventListener('dblclick',e=>{const c=hitComp(toWorld(e));if(c&&!DEF[c.type].click){c.rot=(c.rot+1)%4;markChanged();}});
+function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=cx-r.left,sy=cy-r.top;const wx=sx/cam.z+cam.x,wy=sy/cam.z+cam.y;cam.z=Math.max(0.3,Math.min(3,cam.z*f));cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;}
+function fit(){if(!circ.comps.length){cam.z=1;cam.x=-W/2;cam.y=-H/2;return;}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of circ.comps){const d=DEF[c.type],e=Math.max(d.w,d.h)/2+30;x0=Math.min(x0,c.x-e);x1=Math.max(x1,c.x+e);y0=Math.min(y0,c.y-e);y1=Math.max(y1,c.y+e);}
+ const tk=$('#task');const padB=!tk.hidden?Math.min(H*0.45,tk.offsetHeight+24):40;cam.z=Math.max(0.35,Math.min(1.5,Math.min(W/(x1-x0+80),(H-padB)/(y1-y0+60))));cam.x=(x0+x1)/2-W/2/cam.z;cam.y=(y0+y1)/2-(H-padB)/2/cam.z;}
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!$('#modal').hidden)return;
+ if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();delSel();}
+ else if((e.key==='r'||e.key==='R')&&sel&&sel.kind==='c'){const c=byId(sel.id);if(c){c.rot=(c.rot+1)%4;markChanged();}}
+ else if(e.key==='Escape')select(null);});
+function delSel(){if(!sel)return;if(sel.kind==='c'){circ.comps=circ.comps.filter(c=>c.id!==sel.id);circ.wires=circ.wires.filter(w=>w.a.c!==sel.id&&w.b.c!==sel.id);}else circ.wires=circ.wires.filter(w=>w.id!==sel.id);select(null);markChanged();}
+
+/* ---------- palette ---------- */
+function iconFor(type){const d=DEF[type],c=document.createElement('canvas'),r=window.devicePixelRatio||1,cw=76,ch=48;c.width=cw*r;c.height=ch*r;const x=c.getContext('2d');const s=Math.min((cw-6)/(d.w+14),(ch-4)/(d.h+14));
+ x.setTransform(r*s,0,0,r*s,r*cw/2,r*ch/2);const fake={id:'_',type,rot:0,p:Object.assign({},d.def||{}),st:{},r:{br:type==='bulb'?0.8:type==='led'?0.8:0,I:0}};
+ if(mode==='schema'){d.sym(x,fake);}else{d.draw(x,fake,null,0);d.terms.forEach(([a,b],i)=>screw(x,a,b,d.pol&&d.pol[i]));if(d.glow)d.glow(x,fake);}return c;}
+function renderPal(){const el=$('#pal');el.innerHTML='';for(const[cat,items]of CATS){const h=document.createElement('h4');h.textContent=t('cat_'+cat);el.appendChild(h);const gr=document.createElement('div');gr.className='pg';
+ for(const ty of items){const it=document.createElement('div');it.className='pi';it.title=t('c_'+ty);it.appendChild(iconFor(ty));const sp=document.createElement('span');sp.textContent=t('c_'+ty);it.appendChild(sp);
+  it.addEventListener('pointerdown',e=>palDown(e,ty));gr.appendChild(it);}el.appendChild(gr);}}
+let ghost=null,addN=0;
+function palDown(e,ty){e.preventDefault();audio();const sx=e.clientX,sy=e.clientY;let moved=false;
+ const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){moved=true;ghost=iconFor(ty);ghost.id='ghost';const d=DEF[ty];ghost.style.width=Math.min(160,(d.w+14)*cam.z*1.0)+'px';ghost.style.height='auto';document.body.appendChild(ghost);}
+  if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';}};
+ const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  if(ghost){ghost.remove();ghost=null;}
+  const r=cv.getBoundingClientRect();
+  if(moved){if(ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom){const p=toWorld(ev);add(ty,snap(p.x),snap(p.y));}}
+  else{const k=addN++%6;add(ty,snap(cam.x+W/2/cam.z-60+k*30),snap(cam.y+H/2/cam.z-60+k*30));}};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);}
+function add(ty,x,y){const c=mk(ty,x,y);circ.comps.push(c);select({kind:'c',id:c.id});markChanged();}
+
+/* ---------- properties panel ---------- */
+function select(s){sel=s;renderProps();}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function renderProps(){const el=$('#props');el.classList.toggle('show',!!sel);
+ if(!sel){el.innerHTML=`<h3>${esc(t('props'))}</h3><p class="hint">${esc(t('selHint'))}</p>`;return;}
+ if(sel.kind==='w'){const w=circ.wires.find(x=>x.id===sel.id);if(!w){sel=null;return renderProps();}
+  el.innerHTML=`<h3 class="ph">${esc(t('wire'))}<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button></h3><div class="rd"><div><span>${esc(t('I'))}</span><span id="rW"></span></div></div><div class="fld"><label>${esc(t('wcolor'))}</label><div class="sw">${WCOL.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===w.col?'on':''}"></button>`).join('')}</div></div><div class="bts"><button class="btn dan" id="pDel">${esc(t('del'))}</button></div>`;
+  el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{w.col=b.dataset.c;renderProps();save();});$('#pDel').onclick=delSel;$('#pX').onclick=()=>select(null);updReadings();return;}
+ const c=byId(sel.id);if(!c){sel=null;return renderProps();}const d=DEF[c.type];
+ let h=`<h3 class="ph">${esc(t('c_'+c.type))}<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button></h3><div id="rdBox"></div>`;
+ for(const pr of d.props||[]){const v=c.p[pr.k];
+  if(pr.type==='sel')h+=`<div class="fld"><label>${esc(t(pr.label))}</label><select data-k="${pr.k}">${pr.opts().map(([val,lab])=>`<option value="${val}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`).join('')}</select></div>`;
+  else h+=`<div class="fld"><label>${esc(t(pr.label))}<b id="pv_${pr.k}">${esc(pr.show(v))}</b></label><input type="range" data-k="${pr.k}" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${v}"></div>`;}
+ h+='<div class="bts">';if(d.click)h+=`<button class="btn pri" id="pTog">${esc(t('toggle'))}</button>`;
+ if(c.st.burnt||c.st.blown)h+=`<button class="btn pri" id="pRep">${esc(t('repair'))}</button>`;
+ if(d.terms.length>1)h+=`<button class="btn" id="pRot">⟳ ${esc(t('rotate'))}</button>`;h+=`<button class="btn dan" id="pDel">${esc(t('del'))}</button></div>`;
+ el.innerHTML=h;
+ el.querySelectorAll('[data-k]').forEach(inp=>{const pr=d.props.find(p=>p.k===inp.dataset.k);inp.addEventListener('input',()=>{const o=c.p[pr.k];c.p[pr.k]=typeof o==='number'?parseFloat(inp.value):inp.value;if(pr.show)$('#pv_'+pr.k).textContent=pr.show(c.p[pr.k]);markChanged();});});
+ const q=id=>el.querySelector(id);
+ if(q('#pTog'))q('#pTog').onclick=()=>{d.click(c);sClick();renderProps();markChanged();};
+ if(q('#pRep'))q('#pRep').onclick=()=>{c.st.burnt=false;c.st.blown=false;c.st.on=false;renderProps();markChanged();};
+ if(q('#pRot'))q('#pRot').onclick=()=>{c.rot=(c.rot+1)%4;markChanged();};
+ q('#pDel').onclick=delSel;q('#pX').onclick=()=>select(null);updReadings();}
+function updProp(){if(!sel||sel.kind!=='c')return;const c=byId(sel.id);if(!c)return;for(const pr of DEF[c.type].props||[]){const inp=$('#props [data-k="'+pr.k+'"]');if(inp&&String(inp.value)!==String(c.p[pr.k]))inp.value=c.p[pr.k];const s=$('#pv_'+pr.k);if(s&&pr.show)s.textContent=pr.show(c.p[pr.k]);}}
+let lastRepKey='';
+function updReadings(){if(!sel)return;
+ if(sel.kind==='w'){const e=$('#rW');if(e)e.textContent=fmtU(Math.abs(wireI(sel.id)),'A');return;}
+ const c=byId(sel.id),box=$('#rdBox');if(!c||!box||!c.r)return;const r=c.r;let h='';
+ if(c.type==='amm'||c.type==='volt')h=`<div class="rd"><div><span>${esc(t('reading'))}</span><span></span></div><div class="big">${esc(fmtU(r.val,c.type==='amm'?'A':'V'))}</div></div>`;
+ else{const rows=[];if(r.V!==undefined)rows.push(['V',fmtU(r.V,'V')]);if(r.I!==undefined)rows.push(['I',fmtU(r.I,'A')]);if(r.P!==undefined)rows.push(['P',fmtU(r.P,'W')]);if(c.type==='bulb')rows.push(['R',fmtU(DEF.bulb.R(c),'Ω')]);
+  if(rows.length)h=`<div class="rd">${rows.map(([k,v])=>`<div><span>${k==='R'?esc(t('p_v')):esc(t(k))}</span><span>${esc(v)}</span></div>`).join('')}</div>`;}
+ if(c.type==='sw2')h+=`<div class="stt n">${esc(t('pos'))}: ${c.p.pos?'2':'1'}</div>`;
+ if(r.status&&r.status[1])h+=`<div class="stt ${r.status[0]}">${esc(t(r.status[1]))}</div>`;
+ box.innerHTML=h;const key=(c.st.burnt||c.st.blown)?'b':'n';if(key!==lastRepKey){lastRepKey=key;if(!!$('#pRep')!==(key==='b'))renderProps();}}
+
+/* ---------- modal ---------- */
+function modal(html,btns){const m=$('#modal'),b=$('#mbox');b.innerHTML=html+'<div class="mb"></div>';const mb=b.querySelector('.mb');
+ (btns||[[t('close'),null,'pri']]).forEach(([lab,fn,cls])=>{const x=document.createElement('button');x.className='btn '+(cls||'');x.textContent=lab;x.onclick=()=>{m.hidden=true;fn&&fn();};mb.appendChild(x);});m.hidden=false;}
+$('#modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')$('#modal').hidden=true;});
+function showExps(){const cards=EXPS.map((x,i)=>{const e=ex(x.id);return`<button class="ec" data-i="${i}"><b><i>${i+1}</i>${esc(e[0])}</b><span>${esc(e[1])}</span></button>`}).join('');
+ modal(`<h2>${esc(t('exps'))}</h2><p class="hint" style="margin:0;color:#5d6b78">${esc(t('expIntro'))}</p><div class="eg">${cards}</div>`,[[t('close'),null,'']]);
+ $('#mbox').querySelectorAll('.ec').forEach(b=>b.onclick=()=>{$('#modal').hidden=true;loadExp(+b.dataset.i);});}
+function loadExp(i){const x=EXPS[i];circ={comps:[],wires:[]};nextId=1;
+ for(const[ty,px,py,p,rot]of x.parts){const c=mk(ty,px,py,p||undefined);if(rot)c.rot=rot;circ.comps.push(c);}
+ curExp=i;sel=null;renderProps();renderTask();markChanged();requestAnimationFrame(fit);}
+function renderTask(){const el=$('#task');if(curExp==null){el.hidden=true;return;}const e=ex(EXPS[curExp].id);el.hidden=false;
+ el.innerHTML=`<div class="tt"><span class="num">${curExp+1}</span><b>${esc(e[0])}</b><button class="x" id="tX" aria-label="${esc(t('close'))}">×</button></div><p>${esc(e[1])}</p><ol>${e[2].map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="act"><button class="btn pri" id="tChk">✓ ${esc(t('check'))}</button></div><div class="msg" id="tMsg"></div>`;
+ $('#tX').onclick=()=>{curExp=null;renderTask();lsSet('elektrolab-exp',null);};
+ $('#tChk').onclick=()=>{let ok=false;try{ok=EXPS[curExp].check(circ)}catch(err){ok=false}const m=$('#tMsg');m.className='msg '+(ok?'ok':'no');m.textContent=ok?'🎉 '+t('good'):'💡 '+e[3];};
+ lsSet('elektrolab-exp',curExp);}
+
+/* ---------- header ---------- */
+function applyLang(){document.documentElement.lang=lang==='sr-c'?'sr-Cyrl':lang;document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-tt]').forEach(e=>{e.title=t(e.dataset.tt);e.setAttribute('aria-label',t(e.dataset.tt));});
+ ['bExp','bNew','bOpen','bSave','tVals','tEl','tSnd'].forEach(id=>{const b=$('#'+id);if(!b.title)b.title=b.textContent.trim();});
+ $('#empty').textContent=t('empty');renderPal();renderProps();renderTask();if(lastRes)afterSim(lastRes);}
+function setTog(){$('#vReal').classList.toggle('on',mode==='real');$('#vSch').classList.toggle('on',mode==='schema');$('#tVals').classList.toggle('on',showVals);$('#tEl').classList.toggle('on',electrons);$('#tSnd').classList.toggle('on',sound);
+ lsSet('elektrolab-set',{lang,mode,showVals,electrons,sound});}
+const ls=$('#lang');LANGS.forEach(([k,n])=>{const o=document.createElement('option');o.value=k;o.textContent=n;ls.appendChild(o);});
+ls.onchange=()=>{lang=ls.value;setTog();applyLang();};
+$('#vReal').onclick=()=>{mode='real';setTog();renderPal();};$('#vSch').onclick=()=>{mode='schema';setTog();renderPal();};
+$('#tVals').onclick=()=>{showVals=!showVals;setTog();};$('#tEl').onclick=()=>{electrons=!electrons;setTog();};
+$('#tSnd').onclick=()=>{sound=!sound;if(!sound)sBuzz(0);else{audio();dirty=true;}setTog();};
+$('#bExp').onclick=showExps;
+$('#bNew').onclick=()=>modal(`<h2>${esc(t('new'))}</h2><p>${esc(t('confirmNew'))}</p>`,[[t('cancel'),null,''],[t('ok'),()=>{circ={comps:[],wires:[]};nextId=1;curExp=null;sel=null;renderTask();renderProps();markChanged();fit();},'pri']]);
+$('#bSave').onclick=()=>{const js=JSON.stringify(pack());
+ modal(`<h2>${esc(t('save'))}</h2><p>${esc(t('saveInfo'))}</p><textarea id="ioT" readonly style="width:100%;height:150px;font:12px ui-monospace,monospace;border:1px solid #d5dde5;border-radius:8px;padding:8px">${esc(js)}</textarea>`,[[t('close'),null,''],['⬇ '+t('save'),async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:'kolo-elektrolab.json',data:js});return;}const b=new Blob([js],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kolo-elektrolab.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}},''],[t('copy'),null,'pri']]);
+ const bs=$('#mbox').querySelectorAll('.mb button'),cp=bs[bs.length-1];cp.onclick=async()=>{const ta=$('#ioT');try{await navigator.clipboard.writeText(js);}catch(e){try{ta.select();document.execCommand('copy');}catch(x){}}cp.textContent='✓ '+t('copied');};};
+function loadObj(o){if(unpack(o)){curExp=null;renderTask();renderProps();save();requestAnimationFrame(fit);return true}return false}
+$('#bOpen').onclick=()=>{modal(`<h2>${esc(t('open'))}</h2><p>${esc(t('openInfo'))}</p><textarea id="ioT" style="width:100%;height:130px;font:12px ui-monospace,monospace;border:1px solid #d5dde5;border-radius:8px;padding:8px"></textarea><p id="ioE" style="color:#c0392b;margin:6px 0 0"></p>`,[[t('cancel'),null,''],[t('pick'),()=>$('#file').click(),''],[t('load'),null,'pri']]);
+ const bs=$('#mbox').querySelectorAll('.mb button'),ld=bs[bs.length-1];ld.onclick=()=>{let o=null;try{o=JSON.parse($('#ioT').value)}catch(e){}if(loadObj(o))$('#modal').hidden=true;else $('#ioE').textContent=t('badFile');};};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}if(!loadObj(o))modal(`<p>${esc(t('badFile'))}</p>`);};r.readAsText(f);e.target.value='';};
+$('#bFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}};
+$('#bHelp').onclick=()=>modal(`<h2>${esc(t('helpT'))}</h2><ul class="hl">${t('help').map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`);
+$('#zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(r.left+W/2,r.top+H/2,1.2)};$('#zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(r.left+W/2,r.top+H/2,1/1.2)};$('#zFit').onclick=fit;
+new ResizeObserver(()=>{resize();}).observe($('#stage'));
+
+/* ---------- start ---------- */
+(function init(){const s=lsGet('elektrolab-set');
+ if(s){if(LANGS.some(l=>l[0]===s.lang))lang=s.lang;mode=s.mode==='schema'?'schema':'real';showVals=s.showVals!==false;electrons=!!s.electrons;sound=s.sound!==false;}
+ else{const nl=(navigator.language||'sr').toLowerCase();lang=nl.startsWith('mk')?'mk':nl.startsWith('bg')?'bg':nl.startsWith('ro')?'ro':nl.startsWith('en')?'en':'sr';}
+ ls.value=lang;resize();
+ if(!unpack(lsGet('elektrolab-circ'))){const b=mk('flat',-200,80),s1=mk('sw',0,-100,{on:true}),l=mk('bulb',200,70);circ={comps:[b,s1,l],wires:[]};
+  circ.wires.push({id:uid('w'),a:{c:b.id,t:0},b:{c:s1.id,t:0},col:WCOL[0]},{id:uid('w'),a:{c:s1.id,t:1},b:{c:l.id,t:0},col:WCOL[0]},{id:uid('w'),a:{c:l.id,t:1},b:{c:b.id,t:1},col:WCOL[1]});wci=2;}
+ const ce=lsGet('elektrolab-exp');if(typeof ce==='number'&&EXPS[ce])curExp=ce;
+ setTog();applyLang();fit();requestAnimationFrame(frame);})();
+</script>
+</body>
+</html>

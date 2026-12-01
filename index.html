@@ -780,9 +780,20 @@ function draw(){wcache=new Map();
  if(hover&&mode!=='one'){const c=byId(hover.c);if(c){const p=termPos(c,hover.t);g.strokeStyle='#1f6feb';g.lineWidth=3/z;ring(g,p.x,p.y,13);g.stroke();}}
  if(drag&&drag.kind==='wire'){const c=byId(drag.from.c),A=termPos(c,drag.from.t);g.setLineDash([8,6]);g.strokeStyle=WCOL[wci%WCOL.length];g.lineWidth=4;g.beginPath();g.moveTo(A.x,A.y);const d=Math.hypot(drag.x-A.x,drag.y-A.y),sag=mode==='schema'?0:Math.min(60,d*0.2);g.bezierCurveTo(A.x+(drag.x-A.x)*0.3,A.y+sag,drag.x-(drag.x-A.x)*0.3,drag.y+sag,drag.x,drag.y);g.stroke();g.setLineDash([]);g.fillStyle='#1f6feb';ring(g,drag.x,drag.y,5);g.fill();}
 }
-function draw1(z){const grp=new Map();
- for(const w of circ.wires){if(w.a.c===w.b.c)continue;const k=w.a.c<w.b.c?w.a.c+'|'+w.b.c:w.b.c+'|'+w.a.c;let o=grp.get(k);if(!o)grp.set(k,o={n:0,I:0});o.n++;o.I=Math.max(o.I,Math.abs(wireI(w.id)));}
- g.lineCap='round';for(const[k,o]of grp){const[a,b]=k.split('|').map(byId);if(!a||!b)continue;const on=o.I>2e-4;g.strokeStyle=on?'#e08a00':INK;g.lineWidth=on?2.6:2;const dx=Math.abs(b.x-a.x),dy=Math.abs(b.y-a.y);if(dx<4||dy<4)slashLine(g,a.x,a.y,b.x,b.y,o.n);else if(dx>=dy){line(g,b.x,a.y,b.x,b.y);slashLine(g,a.x,a.y,b.x,a.y,o.n);}else{line(g,a.x,a.y,a.x,b.y);slashLine(g,a.x,b.y,b.x,b.y,o.n);}}
+function draw1(z){const grp=new Map(),nb=new Map();
+ for(const w of circ.wires){if(w.a.c===w.b.c)continue;const k=w.a.c<w.b.c?w.a.c+'|'+w.b.c:w.b.c+'|'+w.a.c;let o=grp.get(k);if(!o)grp.set(k,o={n:0,I:0});o.n++;o.I=Math.max(o.I,Math.abs(wireI(w.id)));
+  for(const[x,y]of [[w.a.c,w.b.c],[w.b.c,w.a.c]]){let m=nb.get(x);if(!m)nb.set(x,m={set:new Set(),n:0,I:0});m.set.add(y);m.n++;m.I=Math.max(m.I,Math.abs(wireI(w.id)));}}
+ // a device reached from several directions gets one cable with all its conductors, which branches at a joint (spoj)
+ const J=new Map();
+ for(const[id,m]of nb){const c=byId(id);if(!c||c.type==='box'||c.type==='node'||m.set.size<2)continue;let cx=0,cy=0,k=0;for(const o of m.set){const q=byId(o);if(q){cx+=q.x;cy+=q.y;k++;}}if(!k)continue;cx/=k;cy/=k;
+  let dx=cx-c.x,dy=cy-c.y;if(Math.hypot(dx,dy)<10){const q=byId([...m.set][0]);dx=q.x-c.x;dy=q.y-c.y;}
+  const L=Math.max(34,Math.min(60,0.45*Math.max(Math.abs(dx),Math.abs(dy))));J.set(id,Math.abs(dx)>=Math.abs(dy)?{x:c.x+Math.sign(dx)*L,y:c.y}:{x:c.x,y:c.y+Math.sign(dy)*L});}
+ const pt=id=>J.get(id)||byId(id);
+ const st=on=>{g.strokeStyle=on?'#e08a00':INK;g.lineWidth=on?2.6:2;};
+ const route=(a,b,n)=>{const dx=Math.abs(b.x-a.x),dy=Math.abs(b.y-a.y);if(dx<4||dy<4)slashLine(g,a.x,a.y,b.x,b.y,n);else if(dx>=dy){line(g,b.x,a.y,b.x,b.y);slashLine(g,a.x,a.y,b.x,a.y,n);}else{line(g,a.x,a.y,a.x,b.y);slashLine(g,a.x,b.y,b.x,b.y,n);}};
+ g.lineCap='round';
+ for(const[k,o]of grp){const[ia,ib]=k.split('|');if(!byId(ia)||!byId(ib))continue;st(o.I>2e-4);route(pt(ia),pt(ib),o.n);}
+ for(const[id,p]of J){const c=byId(id),m=nb.get(id);st(m.I>2e-4);slashLine(g,c.x,c.y,p.x,p.y,m.n);g.fillStyle=m.I>2e-4?'#e08a00':INK;ring(g,p.x,p.y,3.6);g.fill();}
  for(const c of circ.comps){g.save();g.translate(c.x,c.y);if(c.type!=='node'&&c.type!=='box'){g.fillStyle='#fff';ring(g,0,0,17);g.fill();}sym1(g,Object.assign({},c,{rot:0}));
   if(sel&&sel.id===c.id){g.setLineDash([6,4]);g.strokeStyle='#1f6feb';g.lineWidth=2/z;ring(g,0,0,28);g.stroke();g.setLineDash([]);}g.restore();}}
 let lastRes=null,wireMap=new Map();

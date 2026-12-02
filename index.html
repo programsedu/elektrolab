@@ -779,8 +779,6 @@ tread:appl('tread',190,120,false,function(g,c,an,tm){const y0=48,lv=Math.min(1,(
    g.globalAlpha=.55;g.fillStyle='#1f6feb';ring(g,-10,4,15);g.fill();g.globalAlpha=1;runner(0,ph,1,10);
    g.fillStyle='rgba(200,190,170,.6)';for(let i=0;i<4;i++){const o=((T*3+i/4)%1);ring(g,-90-o*40,26-o*10,6+o*10);g.fill();}
    if(e>8){g.fillStyle='#7fd3ff';for(let i=0;i<3;i++){const o=((T*2+i/3)%1);ring(g,6+o*16,-62+o*24,2.2);g.fill();}}}
-  const tl=trL.get(c.id);if(c.st.burnt&&tl!=null){const e=T-tl;if(e<2.4){g.save();g.translate(-10-e*e*260-e*40,20-30-e*110+e*e*70);g.rotate(-e*9);g.strokeStyle='#1f6feb';g.lineWidth=5;g.lineCap='round';line(g,0,0,-12,14);line(g,0,0,10,12);g.strokeStyle='#e63946';g.lineWidth=7;line(g,0,0,4,-22);g.strokeStyle='#f1c27d';g.lineWidth=4;line(g,4,-18,-10,-28);line(g,4,-18,16,-30);g.fillStyle='#f1c27d';ring(g,6,-30,6);g.fill();g.restore();g.lineCap='butt';
-   if(e<1.4){g.fillStyle=`rgba(255,255,255,${1-e/1.4})`;g.strokeStyle=`rgba(0,0,0,${1-e/1.4})`;g.lineWidth=1.5;rr(g,-60-e*120,-80-e*40,52,22,10);g.fill();g.stroke();txt(g,c,-34-e*120,-69-e*40,'Uaaa!','bold 12px system-ui',`rgba(20,20,20,${1-e/1.4})`);}}}
   if(on&&!pk)runner(0,T*v*0.9,1,0);}),
 fan:appl('fan',110,124,false,function(g,c,an){const y0=50;metal(g,-55,y0,-30,y0,6);metal(g,30,y0,55,y0,6);
   g.fillStyle='#e8ecef';g.beginPath();g.ellipse(0,52,30,7,0,0,2*PI);g.fill();g.strokeStyle='#999';g.lineWidth=1;g.stroke();g.fillStyle='#cfd5da';g.fillRect(-4,14,8,38);
@@ -1047,7 +1045,7 @@ const HZ={aa:BAT,flat:BAT,b9:BAT,vbat:BAT,psu:c=>c.r.short?[0.2,'smoke','why_sho
  motor:c=>Math.abs(c.r.V||0)>13?[0.25,'smoke','why_overV']:null,buzz:c=>Math.abs(c.r.V||0)>15?[0.3,'melt','why_overV']:null,bell:c=>Math.abs(c.r.V||0)>30?[0.3,'melt','why_overV']:null,
  res:c=>Math.abs(c.r.P||0)>2?[Math.min(1,Math.abs(c.r.P)/15),'char','why_overP']:null,rheo:c=>Math.abs(c.r.P||0)>10?[0.3,'char','why_overP']:null,
  rwire:c=>Math.abs(c.r.P||0)>15?[0.2,'fire','why_overP']:null,ldr:c=>Math.abs(c.r.P||0)>1?[0.4,'char','why_overP']:null,
- amm:c=>Math.abs(c.r.val||0)>5?[1.2,'smoke','why_amm']:null,out:c=>c.r.Im>16?[0.3,'fire','why_out']:null,box:c=>c.r.Im>25?[0.3,'fire','why_wire']:null,tread:c=>{if(!(prank(TRV[c.p.s]||0)&&c.r.lv>0.05))return null;const t0=trP.get(c.id);return t0!=null&&tm-t0>12?[0.34,'fire','why_prank']:null;}};
+ amm:c=>Math.abs(c.r.val||0)>5?[1.2,'smoke','why_amm']:null,out:c=>c.r.Im>16?[0.3,'fire','why_out']:null,box:c=>c.r.Im>25?[0.3,'fire','why_wire']:null};
 function hzRule(c){if(!c.r||c.st.burnt)return null;let r=HZ[c.type]?HZ[c.type](c):null;if(c.p.bad&&c.r.Im>1){const b=[Math.min(0.8,0.03*c.r.Im),'fire','why_bad'];if(!r||b[0]>r[0])r=b;}return r;}
 const OWNBURN=new Set(['bulb','led','diode','fuse','boiler']);
 function failC(c,r){if(c.type==='tread'&&r[2]==='why_prank')trL.set(c.id,tm);c.st.burnt=true;c.st.acc=r[1];c.st.why=r[2];acc.set(c.id,{t:tm,k:r[1]});sCrackle(1,1.4);dirty=true;save();if(sel&&sel.id===c.id)renderProps();}

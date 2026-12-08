@@ -1125,7 +1125,7 @@ function pinchStart(){const[a,b]=[...ptrs.values()];const r=cv.getBoundingClient
 cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){if(drag&&drag.kind==='move'&&DEF[drag.c.type].up){DEF[drag.c.type].up(drag.c);dirty=true;}pinchStart();return;}if(ptrs.size>2)return;audio();cv.setPointerCapture(e.pointerId);const p=toWorld(e);const tr=e.pointerType==='touch'?20:13;
  if(sel&&sel.kind==='w'&&mode!=='one'){const w=circ.wires.find(x=>x.id===sel.id);if(w){for(const end of ['a','b']){const q=termPos(byId(w[end].c),w[end].t);if(Math.hypot(q.x-p.x,q.y-p.y)<tr){drag={kind:'wend',w,end,x:p.x,y:p.y};return;}}}}
  const th=hitTerm(p,tr);
- if(th){drag={kind:'wire',from:th,x:p.x,y:p.y};return;}
+ if(th){const tc=byId(th.c);if(tc&&tc.type==='node'&&sel&&sel.id===tc.id){const i=circ.comps.indexOf(tc);circ.comps.splice(i,1);circ.comps.push(tc);drag={kind:'move',c:tc,ox:p.x-tc.x,oy:p.y-tc.y,sx:e.clientX,sy:e.clientY,moved:false};return;}drag={kind:'wire',from:th,x:p.x,y:p.y,sx:e.clientX,sy:e.clientY};return;}
  const c=hitComp(p);
  if(c){select({kind:'c',id:c.id});const i=circ.comps.indexOf(c);circ.comps.splice(i,1);circ.comps.push(c);const d=DEF[c.type];
   if(mode==='real'&&d.btn){const b=d.btn(c,toLocal(c,p));if(b){d.bump(c,b);sClick();renderProps();markChanged();drag=null;return;}}
@@ -1149,6 +1149,7 @@ function endDrag(e){ptrs.delete(e.pointerId);if(drag&&drag.kind==='pinch'){if(pt
  else if(drag.kind==='knob'){save();}
  else if(drag.kind==='wseg'){if(drag.moved){renderProps();save();}}
  else if(drag.kind==='wend'){const th=hitTerm(p,e.pointerType==='touch'?20:13),w=drag.w,o=w[drag.end==='a'?'b':'a'],cur=w[drag.end];if(th&&!(th.c===o.c&&th.t===o.t)&&!(th.c===cur.c&&th.t===cur.t)){w[drag.end]={c:th.c,t:th.t};delete w.m;sClick();renderProps();markChanged();}}
+ else if(drag.kind==='wire'&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6){select({kind:'c',id:drag.from.c});}
  else if(drag.kind==='wire'){const th=hitTerm(p,e.pointerType==='touch'?20:13),f=drag.from;
   if(th&&!(th.c===f.c&&th.t===f.t)&&!circ.wires.some(w=>(w.a.c===f.c&&w.a.t===f.t&&w.b.c===th.c&&w.b.t===th.t)||(w.b.c===f.c&&w.b.t===f.t&&w.a.c===th.c&&w.a.t===th.t))){
    circ.wires.push({id:uid('w'),a:{c:f.c,t:f.t},b:{c:th.c,t:th.t},col:WCOL[2+(wci++%4)]});sClick();markChanged();}}

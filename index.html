@@ -584,7 +584,7 @@ mat:{cat:'res',w:130,h:64,terms:[[-65,12],[65,12]],def:{m:'cu'},
    if(c.p.m==='cloth'){g.strokeStyle='rgba(255,255,255,.5)';for(let x=-30;x<34;x+=6)line(g,x,-20,x,-4);}}
   for(const sx of [-1,1]){post(g,sx*44,12,6);g.fillStyle='#8e959c';g.beginPath();const xa=sx*44,xb=sx*((MATS[c.p.m].sh==='cup'||MATS[c.p.m].sh==='fruit')?16:30);g.moveTo(xa,6);g.lineTo(xb,-14);g.lineTo(xb,-6);g.lineTo(xa,14);g.closePath();g.fill();g.strokeStyle='#555';g.lineWidth=1;g.stroke();}},
  sym(g,c){const y=12;leads(g,this,22);g.fillStyle=MATS[c.p.m].col;g.fillRect(-22,y-8,44,16);sk(g);g.setLineDash([4,3]);g.strokeRect(-22,y-8,44,16);g.setLineDash([]);}},
-amm:meter('A','#24507a',[0.05,0.5,5,25],(c,res)=>res.i(c.id),{s:(c,s)=>s(0,1,1000)}),
+amm:meter('A','#24507a',[0.05,0.5,5,25,64],(c,res)=>res.i(c.id),{s:(c,s)=>s(0,1,1000)}),
 volt:meter('V','#7a2836',[2,5,15,300],(c,res)=>res.v(c,0,1),{s:(c,s)=>s(0,1,1e-7)}),
 fuse:{cat:'prot',w:110,h:36,terms:[[-55,0],[55,0]],def:{A:1},
  stamp(c,s){if(!c.st.blown)s(0,1,100)},
@@ -1045,14 +1045,14 @@ const HZ={aa:BAT,flat:BAT,b9:BAT,vbat:BAT,psu:c=>c.r.short?[0.2,'smoke','why_sho
  motor:c=>Math.abs(c.r.V||0)>13?[0.25,'smoke','why_overV']:null,buzz:c=>Math.abs(c.r.V||0)>15?[0.3,'melt','why_overV']:null,bell:c=>Math.abs(c.r.V||0)>30?[0.3,'melt','why_overV']:null,
  res:c=>Math.abs(c.r.P||0)>2?[Math.min(1,Math.abs(c.r.P)/15),'char','why_overP']:null,rheo:c=>Math.abs(c.r.P||0)>10?[0.3,'char','why_overP']:null,
  rwire:c=>Math.abs(c.r.P||0)>15?[0.2,'fire','why_overP']:null,ldr:c=>Math.abs(c.r.P||0)>1?[0.4,'char','why_overP']:null,
- amm:c=>Math.abs(c.r.val||0)>25?[1.2,'smoke','why_amm']:null,out:c=>c.r.Im>16?[0.3,'fire','why_out']:null,box:c=>c.r.Im>25?[0.3,'fire','why_wire']:null};
+ amm:c=>Math.abs(c.r.val||0)>64?[1.2,'smoke','why_amm']:null,out:c=>c.r.Im>16?[0.3,'fire','why_out']:null,box:c=>c.r.Im>64?[0.3,'fire','why_wire']:null};
 function hzRule(c){if(!c.r||c.st.burnt)return null;let r=HZ[c.type]?HZ[c.type](c):null;if(c.p.bad&&c.r.Im>1){const b=[Math.min(0.8,0.03*c.r.Im),'fire','why_bad'];if(!r||b[0]>r[0])r=b;}return r;}
 const OWNBURN=new Set(['bulb','led','diode','fuse','boiler']);
 function failC(c,r){if(c.type==='tread'&&r[2]==='why_prank')trL.set(c.id,tm);c.st.burnt=true;c.st.acc=r[1];c.st.why=r[2];acc.set(c.id,{t:tm,k:r[1]});sCrackle(1,1.4);dirty=true;save();if(sel&&sel.id===c.id)renderProps();}
 function hazards(dt){
  for(const c of circ.comps){const r=hzRule(c);let h=hz.get(c.id)||0;if(r){h+=r[0]*dt;if(h>=1){failC(c,r);h=0;}}else h=Math.max(0,h-0.06*dt);if(h>0)hz.set(c.id,h);else hz.delete(c.id);
   if(c.p.bad&&!c.st.burnt&&(c.st.flick||(c.r&&c.r.Im>1e-3))&&Math.random()<dt*7){c.st.flick=!c.st.flick;dirty=true;}}
- for(const w of circ.wires){if(w.burnt)continue;const I=Math.abs(wireI(w.id));let rate=0,why='';if(I>25){rate=0.5;why='why_wire';}if(w.bad&&I>1){const b=Math.min(0.8,0.03*I);if(b>rate){rate=b;why='why_bad';}}
+ for(const w of circ.wires){if(w.burnt)continue;const I=Math.abs(wireI(w.id));let rate=0,why='';if(I>64){rate=0.5;why='why_wire';}if(w.bad&&I>1){const b=Math.min(0.8,0.03*I);if(b>rate){rate=b;why='why_bad';}}
   let h=hz.get(w.id)||0;if(rate){h+=rate*dt;if(h>=1){w.burnt=true;w.why=why;acc.set(w.id,{t:tm,k:'fire'});sCrackle(1,1.4);dirty=true;save();h=0;if(sel&&sel.id===w.id)renderProps();}}else h=Math.max(0,h-0.06*dt);if(h>0)hz.set(w.id,h);else hz.delete(w.id);
   if(w.bad&&(w.flick||I>1e-3)&&Math.random()<dt*7){w.flick=!w.flick;dirty=true;}}}
 function smoke(g,x,y,amt,dark,e,S){for(let i=0;i<8;i++){const ph=(e*0.55+i/8)%1,yy=y-ph*75*S,xx=x+Math.sin(i*1.7+e*1.3)*12*ph*S,r=(6+ph*20)*S;g.globalAlpha=(1-ph)*0.45*amt;g.fillStyle=dark?'#4a4a4a':'#d9dee3';ring(g,xx,yy,r);g.fill();}g.globalAlpha=1;}
